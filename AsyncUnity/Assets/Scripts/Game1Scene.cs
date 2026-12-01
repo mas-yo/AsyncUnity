@@ -10,9 +10,8 @@ using AsyncUnity.Scenes.Game1.MasterData.Tables;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
-using Lua;
 
-namespace AsyncUnity.Scenes
+namespace AsyncUnity.Views
 {
     public static class Game1Scene
     {

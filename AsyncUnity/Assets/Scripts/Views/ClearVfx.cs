@@ -1,12 +1,10 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using Lua;
 using UnityEngine;
 
 namespace AsyncUnity.Views
 {
-    [LuaObject]
     public partial class ClearVfx
     {
         private readonly ClearVfxComponents _components;
@@ -26,7 +24,6 @@ namespace AsyncUnity.Views
             _components.gameObject.SetActive(false);
         }
 
-        [LuaMember(name:"Show")]
         public async UniTask ShowAsync()
         {
             if (_components == null)
