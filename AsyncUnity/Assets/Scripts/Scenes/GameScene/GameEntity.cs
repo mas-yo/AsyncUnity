@@ -6,13 +6,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Cysharp.Threading.Tasks.Linq;
-using AsyncUnity.Scenes.Game1.MasterData;
+using AsyncUnity.MasterData;
 using AsyncUnity.Views;
-using Lua;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace AsyncUnity.Scenes.Game1
+namespace AsyncUnity.Scenes.GameScene
 {
     public interface IReadOnlyGameEntity
     {
@@ -20,7 +19,6 @@ namespace AsyncUnity.Scenes.Game1
         public IReadOnlyGameEntityView View { get; }
         public string Name => View.Name;
     }
-    [LuaObject]
     public partial class GameEntity : IReadOnlyGameEntity
     {
         public GameEntityMaster Master { get; init; }
@@ -34,7 +32,6 @@ namespace AsyncUnity.Scenes.Game1
         private readonly List<GameEvent> _gameEvents = new();
         private readonly List<GameEventListener> _eventListeners = new();
         
-        [LuaMember("Events")]
         public IReadOnlyList<GameEvent> GameEvents => _gameEvents;
 
         public static async UniTask<GameEntity> CreateAsync(
@@ -212,73 +209,53 @@ namespace AsyncUnity.Scenes.Game1
             }
         }
 
-        [LuaMember]
         public string GetName()
         {
             return Master.Code;
         }
 
-        [LuaMember(name: "DoAction")]
         public async UniTask DoActionAsync(string actionName)
         {
             await _view.PlayAnimationAndWaitAsync(actionName);
         }
 
-        [LuaMember(name: "MoveNorth")]
         public async UniTask MoveNorthAsync()
         {
             await _view.MoveNorthAsync(CancellationToken.None);
         }
-        [LuaMember(name: "MoveSouth")]
         public async UniTask MoveSouthAsync()
         {
             await _view.MoveSouthAsync(CancellationToken.None);
         }
-        [LuaMember(name: "MoveEast")]
         public async UniTask MoveEastAsync()
         {
             await _view.MoveEastAsync(CancellationToken.None);
         }
-        [LuaMember(name: "MoveWest")]
         public async UniTask MoveWestAsync()
         {
             await _view.MoveWestAsync(CancellationToken.None);
         }
-        [LuaMember(name: "MoveForward")]
         public async UniTask MoveForwardAsync()
         {
             await _view.MoveForward(CancellationToken.None);
         }
-        [LuaMember(name: "MoveBackward")]
         public async UniTask MoveBackwardAsync()
         {
             await _view.MoveBackward(CancellationToken.None);
         }
-        [LuaMember(name: "TurnLeft")]
         public async UniTask TurnLeftAsync()
         {
             await _view.TurnLeft(CancellationToken.None);
         }
-        [LuaMember(name: "TurnRight")]
         public async UniTask TurnRightAsync()
         {
             await _view.TurnRight(CancellationToken.None);
         }
-        [LuaMember(name: "TurnBack")]
         public async UniTask TurnBackAsync()
         {
             await _view.TurnBack(CancellationToken.None);
         }
 
-        [LuaMember]
-        public LuaValue GetFrontPosition()
-        {
-            var table = new LuaTable();
-            table["x"] = View.FrontPosition.x;
-            table["y"] = View.FrontPosition.y;
-            table["z"] = View.FrontPosition.z;
-            return table;
-        }
 
     }
 }

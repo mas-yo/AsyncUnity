@@ -2,7 +2,7 @@
 using AsyncUnity.Scenes.Game1;
 using UnityEngine;
 
-namespace AsyncUnity.Scenes.Game1
+namespace AsyncUnity.Scenes.GameScene
 {
     public struct EnvironmentAccessor
     {

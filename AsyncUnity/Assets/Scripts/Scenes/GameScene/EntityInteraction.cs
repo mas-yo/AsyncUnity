@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace AsyncUnity.Scenes.Game1
+namespace AsyncUnity.Scenes.GameScene
 {
     public static class EntityInteraction
     {

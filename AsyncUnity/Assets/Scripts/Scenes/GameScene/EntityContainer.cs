@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace AsyncUnity.Scenes.Game1
+namespace AsyncUnity.Scenes.GameScene
 {
     public class EntityContainer
     {

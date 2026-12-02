@@ -6,7 +6,7 @@ using AsyncUnity.Scenes.Game1;
 using AsyncUnity.Utils;
 using UnityEngine.InputSystem;
 
-namespace AsyncUnity.Scenes.Game1
+namespace AsyncUnity.Scenes.GameScene
 {
     public static class PlayerControl
     {

@@ -7,11 +7,13 @@ using Cysharp.Threading.Tasks.Linq;
 using AsyncUnity.Scenes.Game1;
 using AsyncUnity.Scenes.Game1.MasterData;
 using AsyncUnity.Scenes.Game1.MasterData.Tables;
+using AsyncUnity.Views;
+using MasterMemory;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 
-namespace AsyncUnity.Scenes
+namespace AsyncUnity.Scenes.GameScene
 {
     public static class GameScene
     {
@@ -27,11 +29,11 @@ namespace AsyncUnity.Scenes
             public ResultNext ResultNext;
         }
 
-        private static GridMap CreateGridMap(GridMapMasterTable mapMaster, long mapCode)
-        {
-            var map = mapMaster.All.Where(x => x.Code == mapCode);
-            return new GridMap(map.Select(g => g.Columns).Reverse().ToArray());
-        }
+        // private static GridMap CreateGridMap(GridMapMasterTable mapMaster, long mapCode)
+        // {
+        //     var map = mapMaster.All.Where(x => x.Code == mapCode);
+        //     return new GridMap(map.Select(g => g.Columns).Reverse().ToArray());
+        // }
 
         private static async UniTask<GameCamera> CreateGameCameraAsync(GridMap gridMap)
         {
@@ -44,73 +46,73 @@ namespace AsyncUnity.Scenes
             return camera;
         }
         
-        private static async UniTask<NameLabelView> CreateNameLabelAsync(IReadOnlyGameEntityView entityView, string stageName, GameCamera camera, CancellationToken token)
-        {
-            var nameLabelView = await NameLabelView.CreateAsync(() =>
-            {
-                return camera.WorldToScreenPoint(entityView.Position) + new Vector3(0, 36f, 0);
-            });
-            nameLabelView.SetNameLabel(entityView.Name);
-            // UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(_ => {
-            //     nameLabelView.SetPosition(camera.WorldToScreenPoint(entityView.Position) + new Vector3(0, 36f, 0));
-            // }, token).Forget();
-
-            // UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
-            // {
-            //     await nameLabelView.OnClilckButtonAsync(token);
-            //     var scriptFilePath = Scripting.CalcScriptFilePath(stageName, entityView.Name);
-            //     await Scripting.OpenScriptEditorAsync(scriptFilePath, token);
-            // }, token).Forget();
-
-            return nameLabelView;
-        }
+        // private static async UniTask<NameLabelView> CreateNameLabelAsync(IReadOnlyGameEntityView entityView, string stageName, GameCamera camera, CancellationToken token)
+        // {
+        //     var nameLabelView = await NameLabelView.CreateAsync(() =>
+        //     {
+        //         return camera.WorldToScreenPoint(entityView.Position) + new Vector3(0, 36f, 0);
+        //     });
+        //     nameLabelView.SetNameLabel(entityView.Name);
+        //     // UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(_ => {
+        //     //     nameLabelView.SetPosition(camera.WorldToScreenPoint(entityView.Position) + new Vector3(0, 36f, 0));
+        //     // }, token).Forget();
+        //
+        //     // UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
+        //     // {
+        //     //     await nameLabelView.OnClilckButtonAsync(token);
+        //     //     var scriptFilePath = Scripting.CalcScriptFilePath(stageName, entityView.Name);
+        //     //     await Scripting.OpenScriptEditorAsync(scriptFilePath, token);
+        //     // }, token).Forget();
+        //
+        //     return nameLabelView;
+        // }
         
-        private static async UniTask CreateEntityInfoViewAsync(
-            GameEntity player, 
-            IReadOnlyList<GameEntity> entities,
-            string stageName,
-            CancellationToken token)
-        {
-            var entityInfoView = await EntityInfoView.CreateAsync();
-            
-            UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
-            {
-                await entityInfoView.OnClickEditScriptButtonAsync(token);
-                var scriptFilePath = entityInfoView.ScriptFilePath;
-                await Scripting.OpenScriptEditorAsync(scriptFilePath, token);
-            }, token).Forget();
-            
-            UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
-            {
-                entityInfoView.Hide();
-
-                GameEntity? lookedEntity = null;
-                await UniTask.WaitUntil(() =>
-                {
-                    foreach (var e in entities)
-                    {
-                        if (e.Master.IsScriptControlled && EntityInteraction.IsLookingAt(player, e))
-                        {
-                            lookedEntity = e;
-                            break;
-                        }
-                    }
-                    return lookedEntity is not null;
-                }, cancellationToken: token);
-                
-                entityInfoView.SetEntityName(lookedEntity!.View.Name);
-                entityInfoView.ScriptFilePath = Scripting.CalcScriptFilePath(stageName, lookedEntity.View.Name);
-
-                entityInfoView.Show();
-
-                await UniTask.WaitUntil(() =>
-                {
-                    return !entities.Any(e => e.Master.IsScriptControlled && EntityInteraction.IsLookingAt(player, e));
-                }, cancellationToken: token);
-
-            }, token).Forget();
-            
-        }
+        // private static async UniTask CreateEntityInfoViewAsync(
+        //     GameEntity player, 
+        //     IReadOnlyList<GameEntity> entities,
+        //     string stageName,
+        //     CancellationToken token)
+        // {
+        //     var entityInfoView = await EntityInfoView.CreateAsync();
+        //     
+        //     UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
+        //     {
+        //         await entityInfoView.OnClickEditScriptButtonAsync(token);
+        //         var scriptFilePath = entityInfoView.ScriptFilePath;
+        //         await Scripting.OpenScriptEditorAsync(scriptFilePath, token);
+        //     }, token).Forget();
+        //     
+        //     UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(async _ =>
+        //     {
+        //         entityInfoView.Hide();
+        //
+        //         GameEntity? lookedEntity = null;
+        //         await UniTask.WaitUntil(() =>
+        //         {
+        //             foreach (var e in entities)
+        //             {
+        //                 if (e.Master.IsScriptControlled && EntityInteraction.IsLookingAt(player, e))
+        //                 {
+        //                     lookedEntity = e;
+        //                     break;
+        //                 }
+        //             }
+        //             return lookedEntity is not null;
+        //         }, cancellationToken: token);
+        //         
+        //         entityInfoView.SetEntityName(lookedEntity!.View.Name);
+        //         entityInfoView.ScriptFilePath = Scripting.CalcScriptFilePath(stageName, lookedEntity.View.Name);
+        //
+        //         entityInfoView.Show();
+        //
+        //         await UniTask.WaitUntil(() =>
+        //         {
+        //             return !entities.Any(e => e.Master.IsScriptControlled && EntityInteraction.IsLookingAt(player, e));
+        //         }, cancellationToken: token);
+        //
+        //     }, token).Forget();
+        //     
+        // }
 
         public static async UniTask<Result> StartAsync(
             MemoryDatabase masterData,
