@@ -11,9 +11,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Scenes
 {
-    public static class Game1Scene
+    public static class GameScene
     {
 
         public enum ResultNext
