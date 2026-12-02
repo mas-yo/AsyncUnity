@@ -69,6 +69,7 @@ namespace AsyncUnity.Scenes.GameScene
 
 
         }
+
         public void UpdatePhysics(IEnumerable<IReadOnlyGameEntity> otherEntities)
         {
             Vector3Int? moveTarget = null;
@@ -164,24 +165,24 @@ namespace AsyncUnity.Scenes.GameScene
 
         public async UniTask StartAsync(EnvironmentAccessor environmentAccessor, string stageName, CancellationToken token)
         {
-            if (Master.IsScriptControlled)
-            {
-                var luaState = Scripting.CreateLuaState();
-                luaState.Environment["this"] = this;
-
-                luaState.SetupBasicFunctions(environmentAccessor,
-                    (l) => _eventListeners.Add(l));
-            
-                var scriptFilePath = Scripting.CalcScriptFilePath(stageName, View.Name);
-                // var updateScriptPaths = Scripting.CalcUpdateScriptFilePaths(stageName, View.Name).ToArray();
-
-                if (!File.Exists(scriptFilePath))
-                {
-                    scriptFilePath = Scripting.CalcScriptFilePath(stageName, Master.Code);
-                }
-
-                await luaState.StartScriptAsync(scriptFilePath, _eventListeners, token);
-            }
+            // if (Master.IsScriptControlled)
+            // {
+            //     var luaState = Scripting.CreateLuaState();
+            //     luaState.Environment["this"] = this;
+            //
+            //     luaState.SetupBasicFunctions(environmentAccessor,
+            //         (l) => _eventListeners.Add(l));
+            //
+            //     var scriptFilePath = Scripting.CalcScriptFilePath(stageName, View.Name);
+            //     // var updateScriptPaths = Scripting.CalcUpdateScriptFilePaths(stageName, View.Name).ToArray();
+            //
+            //     if (!File.Exists(scriptFilePath))
+            //     {
+            //         scriptFilePath = Scripting.CalcScriptFilePath(stageName, Master.Code);
+            //     }
+            //
+            //     await luaState.StartScriptAsync(scriptFilePath, _eventListeners, token);
+            // }
 
             if (Master.IsPlayerControlled)
             {
