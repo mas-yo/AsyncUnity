@@ -9,7 +9,7 @@ namespace AsyncUnity.Scenes.GameScene
     public static class Game
     {
 
-        public static async UniTask SetupGameAsync(string stageName,
+        public static async UniTask SetupGameAsync(
             EnvironmentAccessor environmentAccessor,
             Action setRetryFunc,
             Action setNextStageFunc,

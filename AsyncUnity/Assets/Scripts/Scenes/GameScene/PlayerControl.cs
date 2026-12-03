@@ -1,10 +1,4 @@
-﻿using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-using Cysharp.Threading.Tasks.Linq;
-using AsyncUnity.Scenes.Game1;
-using AsyncUnity.Utils;
-using UnityEngine.InputSystem;
+﻿using UnityEngine.InputSystem;
 
 namespace AsyncUnity.Scenes.GameScene
 {

@@ -6,10 +6,7 @@ using AsyncUnity.MasterData;
 using Cysharp.Threading.Tasks;
 using Cysharp.Threading.Tasks.Linq;
 using AsyncUnity.Scenes.Game1;
-using AsyncUnity.Scenes.Game1.MasterData;
-using AsyncUnity.Scenes.Game1.MasterData.Tables;
 using AsyncUnity.Views;
-using MasterMemory;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -117,7 +114,7 @@ namespace AsyncUnity.Scenes.GameScene
 
         public static async UniTask<Result> StartAsync(
             MemoryDatabase masterData,
-            long mapCode,
+            // long mapCode,
             CancellationToken token
         )
         {
@@ -132,7 +129,7 @@ namespace AsyncUnity.Scenes.GameScene
             
             #region Initialize
 
-            var stageName = mapCode.ToString();
+            // var stageName = mapCode.ToString();
             
             await SceneManager.LoadSceneAsync("GameScene", LoadSceneMode.Single);
 
@@ -231,7 +228,6 @@ namespace AsyncUnity.Scenes.GameScene
             // }, tokenSource.Token).Forget();
 
             await Game.SetupGameAsync(
-                stageName,
                 environmentAccessor,
                 () => retry = true,
                 () => nextStage = true,
@@ -241,7 +237,7 @@ namespace AsyncUnity.Scenes.GameScene
 
             foreach (var e in entityContainer.EnumerateEntities())
             {
-                await e.StartAsync(environmentAccessor, stageName, token);
+                await e.StartAsync(environmentAccessor, token);
             }
             
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())

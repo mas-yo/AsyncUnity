@@ -163,7 +163,7 @@ namespace AsyncUnity.Scenes.GameScene
             }, parentCancellationToken).Forget();
         }
 
-        public async UniTask StartAsync(EnvironmentAccessor environmentAccessor, string stageName, CancellationToken token)
+        public async UniTask StartAsync(EnvironmentAccessor environmentAccessor, CancellationToken token)
         {
             // if (Master.IsScriptControlled)
             // {
