@@ -18,21 +18,6 @@ namespace AsyncUnity
 {
     public static class Main
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        public static void SetupMessagePackResolver()
-        {
-            // Create CompositeResolver
-            StaticCompositeResolver.Instance.Register(new[]{
-                MasterMemoryResolver.Instance, // set MasterMemory generated resolver
-                StandardResolver.Instance      // set default MessagePack resolver
-            });
-
-            // Create options with resolver
-            var options = MessagePackSerializerOptions.Standard.WithResolver(StaticCompositeResolver.Instance);
-
-            // Optional: as default.
-            MessagePackSerializer.DefaultOptions = options;
-        }
     
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -81,11 +66,6 @@ namespace AsyncUnity
         
         }
         
-        private static MemoryDatabase LoadMasterData(CancellationToken token)
-        {
-            // var masterData = Logics.MasterMemoryBuilder.Build(DataTableProcessor.ConvertRowsToDictionary(rows));
-            return new MemoryDatabase(new DatabaseBuilder().Build());
-        }
 
 
     }
