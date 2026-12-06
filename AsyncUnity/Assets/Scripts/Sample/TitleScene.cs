@@ -2,11 +2,9 @@
 using AsyncUnity.Views;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
-using MessagePack;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
-namespace AsyncUnity.Scenes
+namespace AsyncUnity.Sample
 {
     public class TitleScene
     {
@@ -14,7 +12,7 @@ namespace AsyncUnity.Scenes
         {
         }
 
-        public static async UniTask<Result> StartAsync(string apiBaseUrl, string apiVersion, CancellationToken token)
+        public static async UniTask<Result> StartAsync(CancellationToken token)
         {
             await SceneManager.LoadSceneAsync("TitleScene", LoadSceneMode.Single);
 

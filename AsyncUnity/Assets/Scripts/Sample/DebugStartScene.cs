@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace AsyncUnity.Scenes
+namespace AsyncUnity.Sample
 {
     public static class DebugStartScene
     {

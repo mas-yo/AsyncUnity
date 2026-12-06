@@ -10,8 +10,10 @@ namespace AsyncUnity.Sample
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartMainLoop()
         {
-            Main.MainLoopAsync(async (c) =>
+            Main.MainLoopAsync(async (token) =>
             {
+                await DebugStartScene.StartAsync(token);
+                await TitleScene.StartAsync(token);
                 return Main.GameLoopState.Continue;
             }).Forget();
         }

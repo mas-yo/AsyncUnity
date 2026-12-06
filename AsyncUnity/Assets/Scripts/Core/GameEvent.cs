@@ -2,39 +2,33 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace AsyncUnity.Scenes.GameScene
+namespace AsyncUnity.Core
 {
-    public enum GameEventType
-    {
-        EntityOver,
-        EntityAttack,
-        EntityCollision,
-    }
     
-    public partial class GameEvent
+    public class GameEvent<TEntity, TEvent>
     {
-        public GameEventType EventType { get; init; }
+        public TEvent EventType { get; init; }
         
-        public string EventTypeName => EventType.ToString();
-        
-        public GameEntity ActorEntity { get; private set; }
+        public TEntity ActorEntity { get; private set; }
+        public TEntity ReceiverEntity { get; private set; }
 
-        public GameEvent(GameEventType eventType, GameEntity actor)
+        public GameEvent(TEvent eventType, TEntity actorEntity, TEntity receiverEntity)
         {
             EventType = eventType;
-            ActorEntity = actor;
+            ActorEntity = actorEntity;
+            ReceiverEntity = receiverEntity;
         }
     }
 
-    public class GameEventListener
-    {
-        public GameEntity TargetEntity { get; init; }
-        public GameEventType EventType { get; init; }
-        public Action<IReadOnlyGameEntity> EventListener { get; init; }
-
-        public IEnumerable<GameEvent> EnumerateTargetEvents()
-        {
-            return TargetEntity.GameEvents.Where(e => e.EventType == EventType);
-        }
-    }
+    // public class GameEventListener
+    // {
+    //     public GameEntity TargetEntity { get; init; }
+    //     public GameEventType EventType { get; init; }
+    //     public Action<IReadOnlyGameEntity> EventListener { get; init; }
+    //
+    //     public IEnumerable<GameEvent> EnumerateTargetEvents()
+    //     {
+    //         return TargetEntity.GameEvents.Where(e => e.EventType == EventType);
+    //     }
+    // }
 }
