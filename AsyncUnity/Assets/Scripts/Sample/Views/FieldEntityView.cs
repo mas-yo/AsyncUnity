@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace AsyncUnity.Sample.Views
 {
-    public interface IReadOnlyGameEntityView
+    public interface IReadOnlyFieldEntityView
     {
         public string Name { get; }
         public Vector3Int PreviousGridPosition { get; }
@@ -30,7 +30,7 @@ namespace AsyncUnity.Sample.Views
         public IReadOnlyList<string>? AnimationEvents { get; }
         
     }
-    public class GameEntityView : IReadOnlyGameEntityView
+    public class FieldEntityView : IReadOnlyFieldEntityView
     {
         private const float MoveDuration = 0.2f;
 
@@ -63,7 +63,7 @@ namespace AsyncUnity.Sample.Views
 
         public Quaternion Rotation => _components.Transform.rotation;
         
-        private GameEntityViewComponents _components;
+        private FieldEntityViewComponents _components;
         // private Queue<string> _animationEvents = new Queue<string>();
 
         private void UpdateGridPosition()
@@ -72,18 +72,18 @@ namespace AsyncUnity.Sample.Views
             GridPosition = GridMap.WorldPositionToGrid(_components.Transform.position);   
         }
         
-        public static async UniTask<GameEntityView> CreateAsync(string prefabPath, Vector3Int position, string name)
+        public static async UniTask<FieldEntityView> CreateAsync(string prefabPath, Vector3Int position, string name)
         {
             var prefab = await Resources.LoadAsync<GameObject>(prefabPath);
             var obj = (GameObject)Object.Instantiate(prefab);
             obj.name = name;
             obj.transform.position = GridMap.GridPositionToWorld(position);
-            var components = obj.GetComponent<GameEntityViewComponents>();
+            var components = obj.GetComponent<FieldEntityViewComponents>();
             
-            return new GameEntityView(components, name);
+            return new FieldEntityView(components, name);
         }
 
-        private GameEntityView(GameEntityViewComponents components, string name)
+        private FieldEntityView(FieldEntityViewComponents components, string name)
         {
             Name = name;
             _components = components;

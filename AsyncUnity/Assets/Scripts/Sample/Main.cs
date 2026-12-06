@@ -1,5 +1,6 @@
 using UnityEngine;
 using AsyncUnity;
+using AsyncUnity.Core;
 using Cysharp.Threading.Tasks;
 
 namespace AsyncUnity.Sample

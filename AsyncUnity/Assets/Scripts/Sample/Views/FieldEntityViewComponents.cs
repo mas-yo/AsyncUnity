@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AsyncUnity.Sample.Views
 {
-    public class GameEntityViewComponents : MonoBehaviour
+    public class FieldEntityViewComponents : MonoBehaviour
     {
         [SerializeField] public Transform Transform;
         [SerializeField] public Animator? Animator;

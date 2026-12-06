@@ -24,12 +24,12 @@ namespace AsyncUnity.Core
         //     return  events.ToArray();
         // }
 
-        public static void SetupProcessEvent<TEntity, TEvent>(IEnumerable<GameEvent<TEntity, TEvent>> events, IInteractable<TEntity, TEvent> entity, CancellationToken token)
+        public static void SetupProcessEvent<TEvent>(IEnumerable<TEvent> events, IInteractable<TEvent> entity, CancellationToken token)
         {
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    await entity.ProcessEventsAsync(events);
+                    await entity.ProcessEventsAsync(events, token);
                     
                 },
                 token).Forget();
@@ -37,17 +37,11 @@ namespace AsyncUnity.Core
 
         public static void SetupUpdate(IUpdatable updatable, CancellationToken token)
         {
-            UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
-                async _ =>
+            UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(
+                _ =>
                 {
                     updatable.Update();
                 }, token).Forget();
-        }
-        public static void BeforeStart()
-        {
-            //create eneities
-            //StartAsync
-            
         }
 
         public static async UniTask StartAsync<TEntity, TEvent>(
@@ -57,11 +51,11 @@ namespace AsyncUnity.Core
         {
 
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var events = new List<GameEvent<TEntity, TEvent>>();
+            var events = new List<TEvent>();
 
             foreach (var entity in entities)
             {
-                if (entity is IInteractable<TEntity, TEvent> intaractable)
+                if (entity is IInteractable<TEvent> intaractable)
                 {
                     SetupProcessEvent(events, intaractable, token);
                 }
@@ -80,7 +74,7 @@ namespace AsyncUnity.Core
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
                 events.Clear();
-                var intaractables = entities.Where(e => e is IInteractable<TEntity, TEvent>).Cast<IInteractable<TEntity, TEvent>>().ToArray();
+                var intaractables = entities.Where(e => e is IInteractable<TEvent>).Cast<IInteractable<TEvent>>().ToArray();
                 foreach (var self in intaractables)
                 {
                     foreach (var other in intaractables)
@@ -89,6 +83,8 @@ namespace AsyncUnity.Core
                     }
                 }
             }
+            
+            tokenSource.Cancel();
         }
     }
 }

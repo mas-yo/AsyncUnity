@@ -1,7 +1,13 @@
+using UnityEngine;
+
 namespace AsyncUnity.Sample
 {
-    public enum GameEvent
+    public record GameEvent
     {
-        Attacked
+    }
+
+    public record MoveInput : GameEvent
+    {
+        public Vector3 Input { get; set; }
     }
 }

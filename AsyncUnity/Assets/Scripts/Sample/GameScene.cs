@@ -38,7 +38,7 @@ namespace AsyncUnity.Sample
             
             entities.Add(camera);
 
-            await AsyncScene.StartAsync<GameEntity, Event>(entities, tokenSource.Token);
+            await AsyncScene.StartAsync<GameEntity, GameEvent>(entities, tokenSource.Token);
 
 
             // await Game.SetupGameAsync(
@@ -51,7 +51,7 @@ namespace AsyncUnity.Sample
             
             tokenSource.Cancel();
 
-            return gameResult;
+            return new Result();
         }
         
     }
