@@ -1,4 +1,5 @@
 ﻿using System.Threading;
+using AsyncUnity.Sample.Views;
 using AsyncUnity.Views;
 using UnityEngine;
 using Cysharp.Threading.Tasks;

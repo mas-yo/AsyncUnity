@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AsyncUnity.Core;
-using Core;
 using Cysharp.Threading.Tasks;
 using Cysharp.Threading.Tasks.Linq;
 
-namespace AsyncUnity
+namespace AsyncUnity.Core
 {
-    public static class Scene
+    public static class AsyncScene
     {
 
         // public static TEvent[] CreateEvents<TEvent>(IEnumerable<IInteractable<TEvent>> entities)
@@ -53,7 +52,6 @@ namespace AsyncUnity
 
         public static async UniTask StartAsync<TEntity, TEvent>(
             IEnumerable<TEntity> entities,
-            Func<IReadOnlyList<GameEvent<TEntity, TEvent>>, UniTask> eventProcessor,
             CancellationToken token
         )
         {
@@ -90,8 +88,6 @@ namespace AsyncUnity
                         events.AddRange(self.CreateEvents(other));
                     }
                 }
-                
-                await eventProcessor(events);
             }
         }
     }

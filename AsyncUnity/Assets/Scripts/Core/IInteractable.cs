@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using AsyncUnity.Core;
 using Cysharp.Threading.Tasks;
 
-namespace Core
+namespace AsyncUnity.Core
 {
     public interface IInteractable<TEntity, TEvent>
     {

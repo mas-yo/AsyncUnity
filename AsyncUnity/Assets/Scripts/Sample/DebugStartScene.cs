@@ -1,6 +1,7 @@
 using System;
 using Cysharp.Threading.Tasks;
 using System.Threading;
+using AsyncUnity.Sample.Views;
 using AsyncUnity.Views;
 using UnityEngine;
 using UnityEngine.SceneManagement;

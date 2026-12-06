@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
     public class TitleUiViewComponents : MonoBehaviour
     {

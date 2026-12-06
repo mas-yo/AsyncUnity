@@ -1,6 +1,7 @@
-﻿using UnityEngine;
+﻿using AsyncUnity.Views;
+using UnityEngine;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
     public class GameEntityViewComponents : MonoBehaviour
     {

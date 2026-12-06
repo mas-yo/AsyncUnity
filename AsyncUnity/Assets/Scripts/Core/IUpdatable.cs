@@ -1,4 +1,4 @@
-namespace Core
+namespace AsyncUnity.Core
 {
     public interface IUpdatable
     {

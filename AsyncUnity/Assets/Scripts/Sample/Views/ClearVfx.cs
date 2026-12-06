@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
     public partial class ClearVfx
     {

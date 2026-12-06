@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace AsyncUnity
+namespace AsyncUnity.Core
 {
     public static class Main
     {

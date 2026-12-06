@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
     public class GameCameraComponents : MonoBehaviour
     {

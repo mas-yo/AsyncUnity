@@ -1,6 +1,6 @@
 using Cysharp.Threading.Tasks;
 
-namespace Core
+namespace AsyncUnity.Core
 {
     public interface IInitializable
     {

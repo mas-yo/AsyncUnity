@@ -1,11 +1,12 @@
 ﻿using System;
+using AsyncUnity.Core;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
-    public class GameCamera
+    public class GameCamera : GameEntity, IUpdatable
     {
         private readonly GameCameraComponents _components;
         private Func<Vector3>? _getTargetPositionFunc;
@@ -29,7 +30,7 @@ namespace AsyncUnity.Views
             _getTargetPositionFunc = getTargetPositionFunc;
         }
 
-        public void UpdateTargetPosition()
+        public void Update()
         {
             if (_getTargetPositionFunc is null)
             {

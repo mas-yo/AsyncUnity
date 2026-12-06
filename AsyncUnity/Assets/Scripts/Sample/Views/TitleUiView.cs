@@ -2,7 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace AsyncUnity.Views
+namespace AsyncUnity.Sample.Views
 {
     public class TitleUiView
     {
