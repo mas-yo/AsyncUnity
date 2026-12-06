@@ -13,8 +13,9 @@ namespace AsyncUnity.Sample
         {
             Main.MainLoopAsync(async (token) =>
             {
-                await DebugStartScene.StartAsync(token);
-                await TitleScene.StartAsync(token);
+                // await DebugStartScene.StartAsync(token);
+                // await TitleScene.StartAsync(token);
+                await GameScene.StartAsync(token);
                 return Main.GameLoopState.Continue;
             }).Forget();
         }

@@ -6,14 +6,13 @@ using Object = UnityEngine.Object;
 
 namespace AsyncUnity.Sample.Views
 {
-    public class GameCamera : GameEntity, IUpdatable
+    public class GameCamera
     {
         private readonly GameCameraComponents _components;
-        private Func<Vector3>? _getTargetPositionFunc;
         
         public static async UniTask<GameCamera> CreateAsync()
         {
-            var prefab = await Resources.LoadAsync<GameObject>("GameCamera/GameCamera");
+            var prefab = await Resources.LoadAsync<GameObject>("Prefabs/GameCamera");
             var obj = (GameObject)Object.Instantiate(prefab);
             var components = obj.GetComponent<GameCameraComponents>();
             
@@ -25,23 +24,6 @@ namespace AsyncUnity.Sample.Views
             _components = components;
         }
 
-        public void SetTargetPositionFunc(Func<Vector3> getTargetPositionFunc)
-        {
-            _getTargetPositionFunc = getTargetPositionFunc;
-        }
-
-        public void Update()
-        {
-            if (_getTargetPositionFunc is null)
-            {
-                return;
-            }
-            var target = _getTargetPositionFunc();
-            var t = new Vector3(target.x, 0f, target.z);
-            _components.transform.position = t + new Vector3(0, 14, -3f);
-            _components.transform.LookAt(t + new Vector3(0, 0, 5.5f));
-        }
-        
         public void SetTarget(Vector3 target)
         {
             var t = new Vector3(target.x, 0f, target.z);

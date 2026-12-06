@@ -24,62 +24,67 @@ namespace AsyncUnity.Core
         //     return  events.ToArray();
         // }
 
-        public static void SetupProcessEvent<TEvent>(IEnumerable<TEvent> events, IInteractable<TEvent> entity, CancellationToken token)
+        public static void SetupProcessEvent(IEnumerable<GameEvent> events, GameEntity entity, CancellationToken token)
         {
+            if (entity.ProcessEventFunc == null)
+            {
+                return;
+            }
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    await entity.ProcessEventsAsync(events, token);
+                    var copy = events.ToArray();
+                    await entity.ProcessEventFunc(copy, token);
                     
                 },
                 token).Forget();
         }
 
-        public static void SetupUpdate(IUpdatable updatable, CancellationToken token)
+        public static void SetupUpdate(GameEntity entity, CancellationToken token)
         {
+            if (entity.UpdateFunc == null)
+            {
+                return;
+            }
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(
                 _ =>
                 {
-                    updatable.Update();
+                    entity.UpdateFunc();
                 }, token).Forget();
         }
 
-        public static async UniTask StartAsync<TEntity, TEvent>(
-            IEnumerable<TEntity> entities,
+        public static async UniTask StartAsync(
+            IEnumerable<GameEntity> entities,
             CancellationToken token
         )
         {
 
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var events = new List<TEvent>();
+            var events = new List<GameEvent>();
 
             foreach (var entity in entities)
             {
-                if (entity is IInteractable<TEvent> intaractable)
-                {
-                    SetupProcessEvent(events, intaractable, token);
-                }
+                SetupProcessEvent(events, entity, token);
+                SetupUpdate(entity, token);
 
-                if (entity is IUpdatable updatable)
+                if (entity.InitializeFunc != null)
                 {
-                    SetupUpdate(updatable, token);
-                }
-
-                if (entity is IInitializable initializable)
-                {
-                    await initializable.InitializeAsync();
+                    await entity.InitializeFunc(token);
                 }
             }
 
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
                 events.Clear();
-                var intaractables = entities.Where(e => e is IInteractable<TEvent>).Cast<IInteractable<TEvent>>().ToArray();
-                foreach (var self in intaractables)
+                foreach (var self in entities)
                 {
-                    foreach (var other in intaractables)
+                    if (self.MakeEventFunc == null)
                     {
-                        events.AddRange(self.CreateEvents(other));
+                        continue;
+                    }
+                    foreach (var other in entities)
+                    {
+                        events.AddRange(self.MakeEventFunc(other));
                     }
                 }
             }
