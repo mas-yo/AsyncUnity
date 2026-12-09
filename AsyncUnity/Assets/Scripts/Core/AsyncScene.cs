@@ -24,7 +24,7 @@ namespace AsyncUnity.Core
         //     return  events.ToArray();
         // }
 
-        public static void SetupProcessEvent(IEnumerable<GameEvent> events, GameEntity entity, CancellationToken token)
+        public static void SetupProcessEvent(IEnumerable<GameEvent> events, GameEntityBase entity, CancellationToken token)
         {
             if (entity.ProcessEventFunc == null)
             {
@@ -40,7 +40,7 @@ namespace AsyncUnity.Core
                 token).Forget();
         }
 
-        public static void SetupUpdate(GameEntity entity, CancellationToken token)
+        public static void SetupUpdate(GameEntityBase entity, CancellationToken token)
         {
             if (entity.UpdateFunc == null)
             {
@@ -54,7 +54,8 @@ namespace AsyncUnity.Core
         }
 
         public static async UniTask StartAsync(
-            IEnumerable<GameEntity> entities,
+            IList<GameEntityBase> entities,
+            Func<GameEntityBase, GameEntityBase, GameEvent[]> interactionFunc,
             CancellationToken token
         )
         {
@@ -76,15 +77,11 @@ namespace AsyncUnity.Core
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
                 events.Clear();
-                foreach (var self in entities)
+                for (int i = 0; i < entities.Count; i++)
                 {
-                    if (self.MakeEventFunc == null)
+                    for (int j = i + 1; j < entities.Count; j++)
                     {
-                        continue;
-                    }
-                    foreach (var other in entities)
-                    {
-                        events.AddRange(self.MakeEventFunc(other));
+                        events.AddRange(interactionFunc(entities[i], entities[j]));
                     }
                 }
             }
