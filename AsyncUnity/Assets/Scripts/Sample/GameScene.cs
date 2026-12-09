@@ -127,8 +127,9 @@ namespace AsyncUnity.Sample
             var controllerInput = new GameEntity<InputComponent>();
 
             var playerView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
+            var someObjectView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
             var player = CreatePlayer(playerView);
-            var someObject = CreateObject(playerView);
+            var someObject = CreateObject(someObjectView);
             
             var cameraEntity = await CreateCameraAsync(playerView);
             
