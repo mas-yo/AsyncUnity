@@ -61,7 +61,7 @@ namespace AsyncUnity.Sample
                 {
                     foreach (var e in events)
                     {
-                        if (e is MoveInputEvent input)
+                        if (e is MoveInputEvent input && input.input != Vector3.zero)
                         {
                             await view.MoveAsync(view.Position + input.input, token);
                         }
@@ -96,7 +96,8 @@ namespace AsyncUnity.Sample
 
         public static GameEvent[] Interaction(GameEntityBase entity1, GameEntityBase entity2)
         {
-            if (entity1 is GameEntity<InputComponent> && entity2 is GameEntity<GameLogicComponent>)
+            if (entity1 is GameEntity<InputComponent> && entity2 is GameEntity<GameLogicComponent>
+                || entity1 is GameEntity<GameLogicComponent> && entity2 is GameEntity<InputComponent>)
             {
                 var x = 0f;
                 var z = 0f;
