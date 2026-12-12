@@ -12,9 +12,9 @@ namespace AsyncUnity.Core
     }
     public class GameEntityBase
     {
-        public Func<IEnumerable<GameEvent>, CancellationToken, UniTask> ProcessEventFunc { get; init; }
+        public Func<IEnumerable<GameEvent>, CancellationToken, UniTask> UpdateFunc { get; init; }
         public Func<CancellationToken, UniTask> InitializeFunc { get; init; }
-        public Action UpdateFunc { get; init; }
+        public Action UpdateFunc_ { get; init; }
         
     }
 }

@@ -24,9 +24,9 @@ namespace AsyncUnity.Core
         //     return  events.ToArray();
         // }
 
-        public static void SetupProcessEvent(IEnumerable<GameEvent> events, GameEntityBase entity, CancellationToken token)
+        public static void SetupUpdate(IEnumerable<GameEvent> events, GameEntityBase entity, CancellationToken token)
         {
-            if (entity.ProcessEventFunc == null)
+            if (entity.UpdateFunc == null)
             {
                 return;
             }
@@ -34,22 +34,22 @@ namespace AsyncUnity.Core
                 async _ =>
                 {
                     var copy = events.ToArray();
-                    await entity.ProcessEventFunc(copy, token);
+                    await entity.UpdateFunc(copy, token);
                     
                 },
                 token).Forget();
         }
 
-        public static void SetupUpdate(GameEntityBase entity, CancellationToken token)
+        public static void SetupUpdate_(GameEntityBase entity, CancellationToken token)
         {
-            if (entity.UpdateFunc == null)
+            if (entity.UpdateFunc_ == null)
             {
                 return;
             }
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(
                 _ =>
                 {
-                    entity.UpdateFunc();
+                    entity.UpdateFunc_();
                 }, token).Forget();
         }
 
@@ -65,8 +65,7 @@ namespace AsyncUnity.Core
 
             foreach (var entity in entities)
             {
-                SetupProcessEvent(events, entity, token);
-                SetupUpdate(entity, token);
+                SetupUpdate(events, entity, token);
 
                 if (entity.InitializeFunc != null)
                 {

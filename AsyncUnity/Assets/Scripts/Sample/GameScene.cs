@@ -53,20 +53,23 @@ namespace AsyncUnity.Sample
         {
             return new GameEntity<FieldEntityComponent>()
             {
-                GetComponentFunc = () =>
-                {
-                    return new  FieldEntityComponent() { View = view };
-                },
-                ProcessEventFunc = async (events, token) =>
+                GetComponentFunc = () => new  FieldEntityComponent() { View = view },
+                UpdateFunc = async (events, token) =>
                 {
                     foreach (var e in events)
                     {
-                        if (e is MoveInputEvent input && input.input != Vector3.zero)
-                        {
-                            await view.MoveAsync(view.Position + input.input, token);
-                        }
+                        // process events
 
                     }
+                    
+                    var x = 0f;
+                    var z = 0f;
+                    x += Keyboard.current.aKey.isPressed ? -1 : 0;
+                    x += Keyboard.current.dKey.isPressed ? 1 : 0;
+                    z += Keyboard.current.wKey.isPressed ? 1 : 0;
+                    z += Keyboard.current.sKey.isPressed ? -1 : 0;
+                    await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
+                    
                 }
             };
         }
@@ -75,10 +78,7 @@ namespace AsyncUnity.Sample
         {
             return new GameEntity<FieldEntityComponent>()
             {
-                GetComponentFunc = () =>
-                {
-                    return new  FieldEntityComponent() { View = view };
-                },
+                GetComponentFunc = () => new  FieldEntityComponent() { View = view },
             };
         }
 
@@ -87,7 +87,7 @@ namespace AsyncUnity.Sample
             var camera = await GameCamera.CreateAsync();
             return new GameEntity<CameraComponent>
             {
-                UpdateFunc = () =>
+                UpdateFunc_ = () =>
                 {
                     camera.SetTarget(view.Position);
                 }
@@ -96,20 +96,6 @@ namespace AsyncUnity.Sample
 
         public static GameEvent[] Interaction(GameEntityBase entity1, GameEntityBase entity2)
         {
-            if (entity1 is GameEntity<InputComponent> && entity2 is GameEntity<GameLogicComponent>
-                || entity1 is GameEntity<GameLogicComponent> && entity2 is GameEntity<InputComponent>)
-            {
-                var x = 0f;
-                var z = 0f;
-                x += Keyboard.current.aKey.isPressed ? -1 : 0;
-                x += Keyboard.current.dKey.isPressed ? 1 : 0;
-                z += Keyboard.current.wKey.isPressed ? 1 : 0;
-                z += Keyboard.current.sKey.isPressed ? -1 : 0;
-                return new [] { new MoveInputEvent()
-                {
-                    input = new Vector3(x, 0f, z)
-                }};
-            }
             
             return Array.Empty<GameEvent>();
         }
