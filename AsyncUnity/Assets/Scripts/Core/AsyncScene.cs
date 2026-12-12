@@ -40,19 +40,6 @@ namespace AsyncUnity.Core
                 token).Forget();
         }
 
-        public static void SetupUpdate_(GameEntityBase entity, CancellationToken token)
-        {
-            if (entity.UpdateFunc_ == null)
-            {
-                return;
-            }
-            UniTaskAsyncEnumerable.EveryUpdate().ForEachAsync(
-                _ =>
-                {
-                    entity.UpdateFunc_();
-                }, token).Forget();
-        }
-
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
             Func<GameEntityBase, GameEntityBase, GameEvent[]> interactionFunc,

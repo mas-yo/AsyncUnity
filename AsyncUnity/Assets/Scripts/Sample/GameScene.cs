@@ -87,7 +87,7 @@ namespace AsyncUnity.Sample
             var camera = await GameCamera.CreateAsync();
             return new GameEntity<CameraComponent>
             {
-                UpdateFunc_ = () =>
+                UpdateFunc = async (events, token) =>
                 {
                     camera.SetTarget(view.Position);
                 }

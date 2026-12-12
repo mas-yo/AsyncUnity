@@ -14,7 +14,6 @@ namespace AsyncUnity.Core
     {
         public Func<IEnumerable<GameEvent>, CancellationToken, UniTask> UpdateFunc { get; init; }
         public Func<CancellationToken, UniTask> InitializeFunc { get; init; }
-        public Action UpdateFunc_ { get; init; }
         
     }
 }
