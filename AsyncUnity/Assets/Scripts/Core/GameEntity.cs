@@ -15,10 +15,13 @@ namespace AsyncUnity.Core
     {
         private Dictionary<Type, GameComponent> _components = new();
 
-
         public void SetComponent<T>(T component) where T : GameComponent
         {
             _components[typeof(T)] = component;
+        }
+        public bool HasComponent<T>()
+        {
+            return _components.ContainsKey(typeof(T));
         }
         public bool TryGetComponent<T>(out T component) where T : GameComponent
         {

@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
+using Core;
 
 namespace AsyncUnity.Sample
 {
@@ -34,52 +35,64 @@ namespace AsyncUnity.Sample
         {
         }
 
-        public struct InputComponent
+        public record InputComponent : GameComponent
         {
-            
+            public Vector3 Move;
+
+            public static InputComponent Update()
+            {
+                var x = 0f;
+                var z = 0f;
+                x += Keyboard.current.aKey.isPressed ? -1 : 0;
+                x += Keyboard.current.dKey.isPressed ? 1 : 0;
+                z += Keyboard.current.wKey.isPressed ? 1 : 0;
+                z += Keyboard.current.sKey.isPressed ? -1 : 0;
+                return new InputComponent
+                {
+                    Move = new Vector3(x, 0f, z)
+                };
+            }
         }
 
-        public struct FieldEntityComponent
+        public record CameraTargetComponent : GameComponent
         {
-            public IReadOnlyFieldEntityView View { get; init; }
+            public Vector3 Target;
+        }
+        public record FieldEntityComponent : GameComponent
+        {
+            public FieldEntityView View { get; init; }
+
+            public static FieldEntityComponent UpdateWithInput(FieldEntityComponent self, InputComponent input)
+            {
+                self.View.Move(input.Move);
+                return self;
+            }
         }
 
         public struct CameraComponent
         {
-            
+            public GameCamera GameCamera { get; init; }
+            public static CameraComponent Update(CameraComponent self, CameraTargetComponent target)
+            {
+                self.GameCamera.SetTarget(target.Target);
+                return self;
+            }
         }
 
-        private static GameEntity<FieldEntityComponent> CreatePlayer(FieldEntityView view)
+        private static GameEntityBase CreatePlayer(FieldEntityView view)
         {
-            return new GameEntity<FieldEntityComponent>()
-            {
-                GetComponentFunc = () =>
-                {
-                    return new  FieldEntityComponent() { View = view };
-                },
-                ProcessEventFunc = async (events, token) =>
-                {
-                    foreach (var e in events)
-                    {
-                        if (e is MoveInputEvent input && input.input != Vector3.zero)
-                        {
-                            await view.MoveAsync(view.Position + input.input, token);
-                        }
-
-                    }
-                }
-            };
+            var entity = new GameEntityBase();
+            entity.SetComponent(new CameraTargetComponent());
+            entity.SetComponent(new InputComponent());
+            entity.SetComponent(new FieldEntityComponent() { View = view } );
+            return entity;
         }
 
-        private static GameEntity<FieldEntityComponent> CreateObject(FieldEntityView view)
+        private static GameEntityBase CreateObject(FieldEntityView view)
         {
-            return new GameEntity<FieldEntityComponent>()
-            {
-                GetComponentFunc = () =>
-                {
-                    return new  FieldEntityComponent() { View = view };
-                },
-            };
+            var entity = new GameEntityBase();
+            entity.SetComponent(new FieldEntityComponent() { View = view } );
+            return entity;
         }
 
         private static async UniTask<GameEntity<CameraComponent>> CreateCameraAsync(IReadOnlyFieldEntityView view)
@@ -114,6 +127,7 @@ namespace AsyncUnity.Sample
             return Array.Empty<GameEvent>();
         }
 
+
         public static async UniTask<Result> StartAsync(CancellationToken token)
         {
 
@@ -139,7 +153,15 @@ namespace AsyncUnity.Sample
             entities.Add(player);
             entities.Add(someObject);
 
-            await AsyncScene.StartAsync(entities, Interaction, tokenSource.Token);
+            await AsyncScene.StartAsync(
+                async (token) =>
+                {
+                    GameComponentUpdater.UpdateWithAllEntities(entities, CameraComponent.Update);
+                    GameComponentUpdater.Update(entities, InputComponent.Update);
+                    GameComponentUpdater.UpdateInSameEntity<FieldEntityComponent, InputComponent, FieldEntityComponent>(entities, FieldEntityComponent.UpdateWithInput);
+                },
+                
+                tokenSource.Token);
             
             tokenSource.Cancel();
 

@@ -54,36 +54,38 @@ namespace AsyncUnity.Core
         }
 
         public static async UniTask StartAsync(
-            IList<GameEntityBase> entities,
-            Func<GameEntityBase, GameEntityBase, GameEvent[]> interactionFunc,
+            // IList<GameEntityBase> entities,
+            Func<CancellationToken, UniTask> updateFunc,
             CancellationToken token
         )
         {
 
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var events = new List<GameEvent>();
+            // var events = new List<GameEvent>();
 
-            foreach (var entity in entities)
-            {
-                SetupProcessEvent(events, entity, token);
-                SetupUpdate(entity, token);
-
-                if (entity.InitializeFunc != null)
-                {
-                    await entity.InitializeFunc(token);
-                }
-            }
+            // foreach (var entity in entities)
+            // {
+            //     SetupProcessEvent(events, entity, token);
+            //     SetupUpdate(entity, token);
+            //
+            //     if (entity.InitializeFunc != null)
+            //     {
+            //         await entity.InitializeFunc(token);
+            //     }
+            // }
 
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
-                events.Clear();
-                for (int i = 0; i < entities.Count; i++)
-                {
-                    for (int j = i + 1; j < entities.Count; j++)
-                    {
-                        events.AddRange(interactionFunc(entities[i], entities[j]));
-                    }
-                }
+                await updateFunc(token);
+                
+                // events.Clear();
+                // for (int i = 0; i < entities.Count; i++)
+                // {
+                //     for (int j = i + 1; j < entities.Count; j++)
+                //     {
+                //         events.AddRange(interactionFunc(entities[i], entities[j]));
+                //     }
+                // }
             }
             
             tokenSource.Cancel();

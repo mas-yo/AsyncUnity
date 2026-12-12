@@ -86,6 +86,11 @@ namespace AsyncUnity.Sample.Views
             }
         }
 
+        public void Move(Vector3 addPos)
+        {
+            _components.Transform.position += addPos;
+        }
+
         public async UniTask MoveAsync(Vector3 nextPos, CancellationToken token)
         {
             if (_currentMoveTween != null)
