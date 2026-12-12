@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AsyncUnity.Sample.Views;
 using Cysharp.Threading.Tasks;
@@ -28,6 +29,13 @@ namespace AsyncUnity.Sample
         public record MoveInputEvent : GameEvent
         {
             public Vector3 input;
+        }
+
+        public record AttackHitEvent : GameEvent
+        {
+            public GameEntity<FieldEntityComponent> Attacker;
+            public GameEntity<FieldEntityComponent> Target;
+
         }
 
         public struct GameLogicComponent
@@ -59,6 +67,10 @@ namespace AsyncUnity.Sample
                     foreach (var e in events)
                     {
                         // process events
+                        if (e is AttackHitEvent attack && attack.Target.GetComponentFunc().View == view)
+                        {
+                            
+                        }
 
                     }
                     
@@ -96,8 +108,23 @@ namespace AsyncUnity.Sample
 
         public static GameEvent[] Interaction(GameEntityBase entity1, GameEntityBase entity2)
         {
-            
-            return Array.Empty<GameEvent>();
+            var events = new List<GameEvent>();
+            if (entity1 is GameEntity<FieldEntityComponent> e1 && entity2 is GameEntity<FieldEntityComponent> e2)
+            {
+                if (e1.GetComponentFunc().View.AnimationEvents.Contains("Attack"))
+                {
+                    if (Vector3.Distance(e1.GetComponentFunc().View.Position, e2.GetComponentFunc().View.Position) <
+                        0.1f)
+                    {
+                        events.Add(new AttackHitEvent()
+                        {
+                            Attacker = e1,
+                            Target = e2,
+                        });
+                    }
+                }
+            }
+            return events.ToArray();
         }
 
         public static async UniTask<Result> StartAsync(CancellationToken token)
