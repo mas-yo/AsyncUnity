@@ -62,17 +62,11 @@ namespace AsyncUnity.Sample
             return new GameEntity<FieldEntityComponent>()
             {
                 GetComponentFunc = () => new  FieldEntityComponent() { View = view },
-                UpdateFunc = async (events, token) =>
+                UpdateFunc = async (getEventFunc, token) =>
                 {
-                    foreach (var e in events)
-                    {
-                        // process events
-                        if (e is AttackHitEvent attack && attack.Target.GetComponentFunc().View == view)
-                        {
-                            
-                        }
-
-                    }
+                    await UniTask.WaitUntil(() => getEventFunc().Any(x => x is AttackHitEvent));
+                    
+                    Debug.Log("attack");
                     
                     var x = 0f;
                     var z = 0f;
@@ -114,7 +108,7 @@ namespace AsyncUnity.Sample
                 if (e1.GetComponentFunc().View.AnimationEvents.Contains("Attack"))
                 {
                     if (Vector3.Distance(e1.GetComponentFunc().View.Position, e2.GetComponentFunc().View.Position) <
-                        0.1f)
+                        0.5f)
                     {
                         events.Add(new AttackHitEvent()
                         {

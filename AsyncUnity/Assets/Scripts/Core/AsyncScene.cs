@@ -33,9 +33,7 @@ namespace AsyncUnity.Core
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    var copy = events.ToArray();
-                    await entity.UpdateFunc(copy, token);
-                    
+                    await entity.UpdateFunc(events.ToArray, token);
                 },
                 token).Forget();
         }
@@ -70,6 +68,16 @@ namespace AsyncUnity.Core
                         events.AddRange(interactionFunc(entities[i], entities[j]));
                     }
                 }
+                
+                //call event listener
+                // foreach (var entity in entities)
+                // {
+                //     foreach (var ev in events)
+                //     {
+                //         entity.EventSelectorFunc(ev);
+                //         
+                //     }
+                // }
             }
             
             tokenSource.Cancel();
