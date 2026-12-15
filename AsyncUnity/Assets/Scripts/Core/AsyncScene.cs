@@ -41,6 +41,7 @@ namespace AsyncUnity.Core
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
             Func<GameEntityBase, GameEntityBase, GameEvent[]> interactionFunc,
+            Func<GameEntityBase, GameEvent[]> makeEventFunc,
             CancellationToken token
         )
         {
@@ -63,9 +64,12 @@ namespace AsyncUnity.Core
                 events.Clear();
                 for (int i = 0; i < entities.Count; i++)
                 {
+                    var entity1 = entities[i];
+                    events.AddRange(makeEventFunc(entity1));
                     for (int j = i + 1; j < entities.Count; j++)
                     {
-                        events.AddRange(interactionFunc(entities[i], entities[j]));
+                        var entity2 = entities[j];
+                        events.AddRange(interactionFunc(entity1, entity2));
                     }
                 }
                 

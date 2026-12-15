@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
+using AsyncUnity.Core.Utils;
 
 namespace AsyncUnity.Sample
 {
@@ -38,6 +39,11 @@ namespace AsyncUnity.Sample
 
         }
 
+        public record AttackButtonEvent : GameEvent
+        {
+            
+        }
+
         public struct GameLogicComponent
         {
         }
@@ -57,6 +63,11 @@ namespace AsyncUnity.Sample
             
         }
 
+        public struct GameHudComponent
+        {
+            public GameHudView View;
+        }
+
         private static GameEntity<FieldEntityComponent> CreatePlayer(FieldEntityView view)
         {
             return new GameEntity<FieldEntityComponent>()
@@ -64,17 +75,29 @@ namespace AsyncUnity.Sample
                 GetComponentFunc = () => new  FieldEntityComponent() { View = view },
                 UpdateFunc = async (getEventFunc, token) =>
                 {
-                    await UniTask.WaitUntil(() => getEventFunc().Any(x => x is AttackHitEvent));
+                    Func<CancellationToken, UniTask<int>> waitAttackHit = (c) => UniTask.WaitUntil(
+                        () => getEventFunc().Any(x => x is AttackHitEvent)
+                        ,timing: PlayerLoopTiming.Update, c).ContinueWith(() => 1);
+                    Func<CancellationToken, UniTask<int>> waitAttackButton = (c) => UniTask.WaitUntil(
+                        () => getEventFunc().Any(x => x is AttackButtonEvent),
+                        timing: PlayerLoopTiming.Update, c).ContinueWith(() => 2);
+
+                    await UniTaskUtil.WaitAndCancel(
+                        token,
+                        waitAttackHit,
+                        waitAttackButton
+                    );
                     
-                    Debug.Log("attack");
-                    
-                    var x = 0f;
-                    var z = 0f;
-                    x += Keyboard.current.aKey.isPressed ? -1 : 0;
-                    x += Keyboard.current.dKey.isPressed ? 1 : 0;
-                    z += Keyboard.current.wKey.isPressed ? 1 : 0;
-                    z += Keyboard.current.sKey.isPressed ? -1 : 0;
-                    await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
+                    //
+                    // Debug.Log("attack");
+                    //
+                    // var x = 0f;
+                    // var z = 0f;
+                    // x += Keyboard.current.aKey.isPressed ? -1 : 0;
+                    // x += Keyboard.current.dKey.isPressed ? 1 : 0;
+                    // z += Keyboard.current.wKey.isPressed ? 1 : 0;
+                    // z += Keyboard.current.sKey.isPressed ? -1 : 0;
+                    // await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
                     
                 }
             };
@@ -100,6 +123,15 @@ namespace AsyncUnity.Sample
             };
         }
 
+        private static async UniTask<GameEntity<GameHudComponent>> CreateHudAsync(CancellationToken token)
+        {
+            var view = await GameHudView.CreateAsync(token);
+            return new GameEntity<GameHudComponent>()
+            {
+                GetComponentFunc = () => new GameHudComponent() { View = view },
+            };
+        }
+
         public static GameEvent[] Interaction(GameEntityBase entity1, GameEntityBase entity2)
         {
             var events = new List<GameEvent>();
@@ -118,6 +150,21 @@ namespace AsyncUnity.Sample
                     }
                 }
             }
+            return events.ToArray();
+        }
+
+        public static GameEvent[] MakeEvent(GameEntityBase entity)
+        {
+            var events = new List<GameEvent>();
+
+            if (entity is GameEntity<GameHudComponent> hud)
+            {
+                if (hud.GetComponentFunc().View.ButtonEvents.Contains("AttackButton"))
+                {
+                    events.Add(new AttackButtonEvent());
+                }
+            }
+            
             return events.ToArray();
         }
 
@@ -146,7 +193,7 @@ namespace AsyncUnity.Sample
             entities.Add(player);
             entities.Add(someObject);
 
-            await AsyncScene.StartAsync(entities, Interaction, tokenSource.Token);
+            await AsyncScene.StartAsync(entities, Interaction, MakeEvent, tokenSource.Token);
             
             tokenSource.Cancel();
 
