@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
 using AsyncUnity.Core.Utils;
+using UnityEditor.Experimental.GraphView;
 
 namespace AsyncUnity.Sample
 {
@@ -68,6 +69,17 @@ namespace AsyncUnity.Sample
             public GameHudView View;
         }
 
+        private static UniTask<T> WaitEvent<T>(Func<GameEvent[]> getEventFunc, CancellationToken token)
+        where T : GameEvent
+        {
+            return UniTask.WaitUntilValueChanged(getEventFunc, (func) =>
+            {
+                var res = func().FirstOrDefault(x => x is T) as T;
+                return res;
+            },
+                PlayerLoopTiming.Update, null, token);
+        }
+
         private static GameEntity<FieldEntityComponent> CreatePlayer(FieldEntityView view)
         {
             return new GameEntity<FieldEntityComponent>()
@@ -75,12 +87,9 @@ namespace AsyncUnity.Sample
                 GetComponentFunc = () => new  FieldEntityComponent() { View = view },
                 UpdateFunc = async (getEventFunc, token) =>
                 {
-                    Func<CancellationToken, UniTask<int>> waitAttackHit = (c) => UniTask.WaitUntil(
-                        () => getEventFunc().Any(x => x is AttackHitEvent)
-                        ,timing: PlayerLoopTiming.Update, c).ContinueWith(() => 1);
-                    Func<CancellationToken, UniTask<int>> waitAttackButton = (c) => UniTask.WaitUntil(
-                        () => getEventFunc().Any(x => x is AttackButtonEvent),
-                        timing: PlayerLoopTiming.Update, c).ContinueWith(() => 2);
+                    Func<CancellationToken, UniTask<AttackHitEvent>> waitAttackHit = (c) => WaitEvent<AttackHitEvent>(getEventFunc, c);
+                    Func<CancellationToken, UniTask<AttackButtonEvent>> waitAttackButton =
+                        (c) => WaitEvent<AttackButtonEvent>(getEventFunc, c);
 
                     await UniTaskUtil.WaitAndCancel(
                         token,
