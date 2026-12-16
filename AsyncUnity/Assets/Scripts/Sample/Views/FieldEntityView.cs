@@ -2,7 +2,6 @@
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using AsyncUnity.Scenes.Game1;
 using System.Threading;
 using DG.Tweening.Core;
 using DG.Tweening.Plugins.Options;
@@ -41,12 +40,12 @@ namespace AsyncUnity.Sample.Views
         // private Queue<string> _animationEvents = new Queue<string>();
 
         
-        public static async UniTask<FieldEntityView> CreateAsync(string prefabPath, Vector3Int position, string name)
+        public static async UniTask<FieldEntityView> CreateAsync(string prefabPath, Vector3 position, string name)
         {
             var prefab = await Resources.LoadAsync<GameObject>(prefabPath);
             var obj = (GameObject)Object.Instantiate(prefab);
             obj.name = name;
-            obj.transform.position = GridMap.GridPositionToWorld(position);
+            obj.transform.position = position;
             var components = obj.GetComponent<FieldEntityViewComponents>();
             
             return new FieldEntityView(components, name);
