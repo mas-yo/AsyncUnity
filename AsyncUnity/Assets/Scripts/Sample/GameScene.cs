@@ -177,6 +177,23 @@ namespace AsyncUnity.Sample
             return events.ToArray();
         }
 
+        private static GameEvent[] MakeEvents(IReadOnlyList<GameEntityBase> entities)
+        {
+            var events = new List<GameEvent>();
+            for (int i = 0; i < entities.Count; i++)
+            {
+                var entity1 = entities[i];
+                events.AddRange(MakeEvent(entity1));
+                for (int j = i + 1; j < entities.Count; j++)
+                {
+                    var entity2 = entities[j];
+                    events.AddRange(Interaction(entity1, entity2));
+                }
+            }
+
+            return events.ToArray();
+        }
+
         public static async UniTask<Result> StartAsync(CancellationToken token)
         {
 
@@ -202,7 +219,9 @@ namespace AsyncUnity.Sample
             entities.Add(player);
             entities.Add(someObject);
 
-            await AsyncScene.StartAsync(entities, Interaction, MakeEvent, tokenSource.Token);
+            await AsyncScene.StartAsync(entities,
+                () => MakeEvents(entities),
+                tokenSource.Token);
             
             tokenSource.Cancel();
 

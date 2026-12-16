@@ -37,11 +37,17 @@ namespace AsyncUnity.Core
                 },
                 token).Forget();
         }
+        
+        
+        public struct EntityAccessor
+        {
+            public Func<IEnumerable<GameEntityBase>> Entities;
+            public Func<GameEntityBase, GameEntityBase> GetNearEntity;
+        }
 
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
-            Func<GameEntityBase, GameEntityBase, GameEvent[]> interactionFunc,
-            Func<GameEntityBase, GameEvent[]> makeEventFunc,
+            Func<GameEvent[]> getEventFunc,
             CancellationToken token
         )
         {
@@ -62,16 +68,17 @@ namespace AsyncUnity.Core
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
                 events.Clear();
-                for (int i = 0; i < entities.Count; i++)
-                {
-                    var entity1 = entities[i];
-                    events.AddRange(makeEventFunc(entity1));
-                    for (int j = i + 1; j < entities.Count; j++)
-                    {
-                        var entity2 = entities[j];
-                        events.AddRange(interactionFunc(entity1, entity2));
-                    }
-                }
+                events.AddRange(getEventFunc());
+                // for (int i = 0; i < entities.Count; i++)
+                // {
+                //     var entity1 = entities[i];
+                //     events.AddRange(makeEventFunc(entity1));
+                //     for (int j = i + 1; j < entities.Count; j++)
+                //     {
+                //         var entity2 = entities[j];
+                //         events.AddRange(interactionFunc(entity1, entity2));
+                //     }
+                // }
                 
                 //call event listener
                 // foreach (var entity in entities)
