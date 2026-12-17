@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
 using AsyncUnity.Core.Utils;
+using CSharpFunctionalExtensions;
 using UnityEditor.Experimental.GraphView;
 
 namespace AsyncUnity.Sample
@@ -69,14 +70,14 @@ namespace AsyncUnity.Sample
             public GameHudView View;
         }
 
-        private static async UniTask<GameEvent[]> WaitEvent(Func<GameEvent[]> getEventFunc, Func<GameEvent, bool> filterFunc, CancellationToken token)
+        private static async UniTask<T[]> WaitEvent<T>(Func<GameEvent[]> getEventFunc, Func<GameEvent, Maybe<T>> filterFunc, CancellationToken token)
         {
-            await UniTask.WaitUntil(() => getEventFunc().Any(filterFunc) == false, PlayerLoopTiming.Update, token);
+            await UniTask.WaitUntil(() => getEventFunc().Any(x => filterFunc(x).HasNoValue), PlayerLoopTiming.Update, token);
 
-            GameEvent[] result = null;
+            T[] result = null;
             await UniTask.WaitUntil(() =>
                 {
-                    result = getEventFunc().Where(filterFunc).ToArray();
+                    result = getEventFunc().Select(x => filterFunc(x)).Where(x => x.HasValue).Select(x => x.Value).ToArray();
                     return result.Any();
                 },
                 PlayerLoopTiming.Update, token);
@@ -96,15 +97,15 @@ namespace AsyncUnity.Sample
                     {
                         if (gameEvent is AttackButtonEvent)
                         {
-                            return true;
+                            return Maybe.From(gameEvent);
                         }
 
                         if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
                         {
-                            return true;
+                            return Maybe.From(gameEvent);
                         }
 
-                        return false;
+                        return Maybe.None;
                     }, token);
                     
                     //process events
