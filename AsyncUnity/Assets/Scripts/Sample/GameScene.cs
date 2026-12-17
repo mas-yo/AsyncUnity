@@ -69,15 +69,19 @@ namespace AsyncUnity.Sample
             public GameHudView View;
         }
 
-        private static UniTask<T> WaitEvent<T>(Func<GameEvent[]> getEventFunc, CancellationToken token)
-        where T : GameEvent
+        private static async UniTask<GameEvent[]> WaitEvent(Func<GameEvent[]> getEventFunc, Func<GameEvent, bool> filterFunc, CancellationToken token)
         {
-            return UniTask.WaitUntilValueChanged(getEventFunc, (func) =>
-            {
-                var res = func().FirstOrDefault(x => x is T) as T;
-                return res;
-            },
-                PlayerLoopTiming.Update, null, token);
+            await UniTask.WaitUntil(() => getEventFunc().Any(filterFunc) == false, PlayerLoopTiming.Update, token);
+
+            GameEvent[] result = null;
+            await UniTask.WaitUntil(() =>
+                {
+                    result = getEventFunc().Where(filterFunc).ToArray();
+                    return result.Any();
+                },
+                PlayerLoopTiming.Update, token);
+
+            return result;
         }
 
         private static GameEntity<FieldEntityComponent> CreatePlayer(FieldEntityView view)
@@ -87,16 +91,24 @@ namespace AsyncUnity.Sample
                 GetComponentFunc = () => new  FieldEntityComponent() { View = view },
                 UpdateFunc = async (getEventFunc, token) =>
                 {
-                    Func<CancellationToken, UniTask<AttackHitEvent>> waitAttackHit = (c) => WaitEvent<AttackHitEvent>(getEventFunc, c);
-                    Func<CancellationToken, UniTask<AttackButtonEvent>> waitAttackButton =
-                        (c) => WaitEvent<AttackButtonEvent>(getEventFunc, c);
 
-                    await UniTaskUtil.WaitAndCancel(
-                        token,
-                        waitAttackHit,
-                        waitAttackButton
-                    );
+                    var events = await WaitEvent(getEventFunc, (gameEvent) =>
+                    {
+                        if (gameEvent is AttackButtonEvent)
+                        {
+                            return true;
+                        }
+
+                        if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
+                        {
+                            return true;
+                        }
+
+                        return false;
+                    }, token);
                     
+                    //process events
+
                     //
                     // Debug.Log("attack");
                     //
@@ -107,7 +119,7 @@ namespace AsyncUnity.Sample
                     // z += Keyboard.current.wKey.isPressed ? 1 : 0;
                     // z += Keyboard.current.sKey.isPressed ? -1 : 0;
                     // await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
-                    
+
                 }
             };
         }
