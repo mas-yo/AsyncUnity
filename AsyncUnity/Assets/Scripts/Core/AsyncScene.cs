@@ -24,40 +24,43 @@ namespace AsyncUnity.Core
         //     return  events.ToArray();
         // }
 
-        public static void SetupUpdate(IEnumerable<GameEvent> events, GameEntityBase entity, CancellationToken token)
+        public static Queue<GameEvent> SetupUpdate(GameEntityBase entity, CancellationToken token)
         {
+            var eventQueue = new Queue<GameEvent>();
+
             if (entity.UpdateFunc == null)
             {
-                return;
+                return eventQueue;
             }
+
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    await entity.UpdateFunc(events.ToArray, token);
+                    await entity.UpdateFunc(eventQueue.Dequeue, token);
                 },
                 token).Forget();
+
+            return eventQueue;
         }
         
         
-        public struct EntityAccessor
-        {
-            public Func<IEnumerable<GameEntityBase>> Entities;
-            public Func<GameEntityBase, GameEntityBase> GetNearEntity;
-        }
 
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
+            Func<GameEntityBase, GameEntityBase> getInteractorFunc,
             Func<GameEvent[]> getEventFunc,
             CancellationToken token
         )
         {
 
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var events = new List<GameEvent>();
+            // var events = new List<GameEvent>();
+
+            var entitiesAndEvents = entities.Select(x => (Entity: x, EventQueue: SetupUpdate(x, token)));
 
             foreach (var entity in entities)
             {
-                SetupUpdate(events, entity, token);
+                // SetupUpdate(events, entity, token);
 
                 if (entity.InitializeFunc != null)
                 {
@@ -67,8 +70,16 @@ namespace AsyncUnity.Core
 
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
-                events.Clear();
-                events.AddRange(getEventFunc());
+                // events.Clear();
+                // events.AddRange(getEventFunc());
+
+                foreach (var en in entitiesAndEvents)
+                {
+                    var e = getInteractorFunc(en.Entity);
+                    var ev = en.Entity.InteractFunc(e);
+                    en.EventQueue.Enqueue(ev);
+                }
+
                 // for (int i = 0; i < entities.Count; i++)
                 // {
                 //     var entity1 = entities[i];
