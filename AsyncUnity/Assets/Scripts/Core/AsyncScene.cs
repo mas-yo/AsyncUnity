@@ -43,7 +43,11 @@ namespace AsyncUnity.Core
             return eventQueue;
         }
         
-        
+        private struct InteractorCacheEntry
+        {
+            public GameEntityBase Entity;
+            public Maybe<int> ExpireFrameCount;
+        }
 
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
@@ -56,7 +60,8 @@ namespace AsyncUnity.Core
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
             // var events = new List<GameEvent>();
 
-            var entitiesAndEvents = entities.Select(x => (Entity: x, EventQueue: SetupUpdate(x, token)));
+            var entitiesAndEvents = entities.Select(x => 
+                (Entity: x, EventQueue: SetupUpdate(x, token), InteractorCache: new List<InteractorCacheEntry>()));
 
             foreach (var entity in entities)
             {
