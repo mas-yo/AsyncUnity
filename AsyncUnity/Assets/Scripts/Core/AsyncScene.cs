@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AsyncUnity.Core;
+using Core;
+using CSharpFunctionalExtensions;
 using Cysharp.Threading.Tasks;
 using Cysharp.Threading.Tasks.Linq;
 
@@ -43,15 +45,22 @@ namespace AsyncUnity.Core
             return eventQueue;
         }
         
-        private struct InteractorCacheEntry
+        // private struct InteractorCacheEntry
+        // {
+        //     public GameEntityBase Entity;
+        //     public CacheParams CacheParams;
+        // }
+
+        private struct EntitySet
         {
             public GameEntityBase Entity;
-            public Maybe<int> ExpireFrameCount;
+            public Queue<GameEvent> EventQueue;
+            // public List<InteractorCacheEntry> InteractorCache;
         }
 
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
-            Func<GameEntityBase, GameEntityBase> getInteractorFunc,
+            Func<GameEntityBase, IEnumerable<GameEntityBase>> getInteractorFunc,
             Func<GameEvent[]> getEventFunc,
             CancellationToken token
         )
@@ -60,8 +69,12 @@ namespace AsyncUnity.Core
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
             // var events = new List<GameEvent>();
 
-            var entitiesAndEvents = entities.Select(x => 
-                (Entity: x, EventQueue: SetupUpdate(x, token), InteractorCache: new List<InteractorCacheEntry>()));
+            var entitySets = entities.Select(x => new EntitySet()
+            {
+                Entity = x,
+                EventQueue = SetupUpdate(x, tokenSource.Token),
+                // InteractorCache = new List<InteractorCacheEntry>()
+            });
 
             foreach (var entity in entities)
             {
@@ -78,11 +91,14 @@ namespace AsyncUnity.Core
                 // events.Clear();
                 // events.AddRange(getEventFunc());
 
-                foreach (var en in entitiesAndEvents)
+                foreach (var en in entitySets)
                 {
                     var e = getInteractorFunc(en.Entity);
-                    var ev = en.Entity.InteractFunc(e);
-                    en.EventQueue.Enqueue(ev);
+                    foreach (var interactor in e)
+                    {
+                        var ev = en.Entity.InteractFunc(interactor);
+                        en.EventQueue.Enqueue(ev);
+                    }
                 }
 
                 // for (int i = 0; i < entities.Count; i++)

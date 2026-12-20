@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Core;
+using CSharpFunctionalExtensions;
 using Cysharp.Threading.Tasks;
 
 namespace AsyncUnity.Core
@@ -14,7 +16,7 @@ namespace AsyncUnity.Core
     {
         public Func<Func<GameEvent>, CancellationToken, UniTask> UpdateFunc { get; init; }
         public Func<CancellationToken, UniTask> InitializeFunc { get; init; }
-        public FUnc<GameEntityBase, Maybe<int>> HasInteractionFunc { get; init; }
+        public Func<GameEntityBase, Maybe<CacheParams>> HasInteractionFunc { get; init; }
         public Func<GameEntityBase, GameEvent> InteractFunc { get; init; }
     }
 }
