@@ -34,6 +34,10 @@ namespace AsyncUnity.Core
                         {
                             continue;
                         }
+                        if (currentReaction.HasValue && currentReaction.Value.Reaction.Priority >= reaction.Value.Priority)
+                        {
+                            continue;
+                        }
                         if (winnerReaction.HasValue && winnerReaction.Value.Priority > reaction.Value.Priority)
                         {
                             continue;
