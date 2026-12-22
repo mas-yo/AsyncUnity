@@ -91,7 +91,7 @@ namespace AsyncUnity.Sample
             return new GameEntity<FieldEntityComponent>()
             {
                 GetComponentFunc = () => new  FieldEntityComponent() { IsPlayerControlled = true, View = view },
-                GetEventTaskFunc = (gameEvent, token) =>
+                GetEventReactionFunc = (gameEvent) =>
                 {
 
                     // var events = await WaitEvent(getEventFunc, (gameEvent) =>
@@ -122,7 +122,7 @@ namespace AsyncUnity.Sample
                     // z += Keyboard.current.sKey.isPressed ? -1 : 0;
                     // await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
 
-                    return (UniTask.Delay(1, cancellationToken: token), 1);
+                    return Maybe.None;
 
                 }
             };

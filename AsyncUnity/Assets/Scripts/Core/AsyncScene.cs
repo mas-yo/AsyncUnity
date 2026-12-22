@@ -13,19 +13,6 @@ namespace AsyncUnity.Core
     public static class AsyncScene
     {
 
-        // public static TEvent[] CreateEvents<TEvent>(IEnumerable<IInteractable<TEvent>> entities)
-        // {
-        //     var events = new List<TEvent>();
-        //     foreach (var entity in entities)
-        //     {
-        //         foreach (var entity2 in entities)
-        //         {
-        //             events.AddRange(entity.CreateEvents(entity2));
-        //         }
-        //     }
-        //     return  events.ToArray();
-        // }
-
         public static Queue<GameEvent> SetupUpdate(GameEntityBase entity, CancellationToken token)
         {
             var eventQueue = new Queue<GameEvent>();
@@ -35,25 +22,57 @@ namespace AsyncUnity.Core
                 return eventQueue;
             }
 
-            Maybe<(UniTask Task, int Priority, CancellationTokenSource tokenSource)> currentTask = Maybe.None;
-
+            var currentReaction = Maybe<(GameEventReaction Reaction, CancellationTokenSource Cts)>.None;
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    await UniTask.WaitUntil(eventQueue.Any, PlayerLoopTiming.Update, token);
-
+                    var winnerReaction = Maybe<GameEventReaction>.None;
                     while (eventQueue.TryDequeue(out var evt))
                     {
-                        var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-                        var (task, priority) = entity.GetEventTaskFunc(evt, tokenSource.Token);
-
-                        if (currentTask.HasValue && currentTask.Value.Priority < priority)
+                        var reaction = entity.GetEventReactionFunc(evt);
+                        if (reaction.HasNoValue)
                         {
-                            currentTask.Value.tokenSource.Cancel();
-                            currentTask = Maybe.From((task, priority, tokenSource));
-                            task.Forget();
+                            continue;
                         }
+                        if (winnerReaction.HasValue && winnerReaction.Value.Priority > reaction.Value.Priority)
+                        {
+                            continue;
+                        }
+                        winnerReaction = reaction.Value;
                     }
+
+                    if (winnerReaction.HasValue)
+                    {
+                        if (currentReaction.HasValue)
+                        {
+                            currentReaction.Value.Cts.Cancel();
+                        }
+
+                        var reaction = winnerReaction.Value;
+                        var newCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                        currentReaction = (reaction, newCts);
+
+                        UniTask.Void(async () =>
+                        {
+                            try
+                            {
+                                await reaction.Reaction(newCts.Token);
+                            }
+                            catch (Exception e) when (e is not OperationCanceledException)
+                            {
+                                // Debug.LogException(e);
+                            }
+                            finally
+                            {
+                                if (!newCts.IsCancellationRequested)
+                                {
+                                    currentReaction = Maybe.None;
+                                }
+                                newCts.Dispose();
+                            }
+                        });
+                    }
+                    
                 },
                 token).Forget();
 
