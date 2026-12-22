@@ -35,10 +35,25 @@ namespace AsyncUnity.Core
                 return eventQueue;
             }
 
+            Maybe<(UniTask Task, int Priority, CancellationTokenSource tokenSource)> currentTask = Maybe.None;
+
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    await entity.UpdateFunc(eventQueue.Dequeue, token);
+                    await UniTask.WaitUntil(eventQueue.Any, PlayerLoopTiming.Update, token);
+
+                    while (eventQueue.TryDequeue(out var evt))
+                    {
+                        var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+                        var (task, priority) = entity.GetEventTaskFunc(evt, tokenSource.Token);
+
+                        if (currentTask.HasValue && currentTask.Value.Priority < priority)
+                        {
+                            currentTask.Value.tokenSource.Cancel();
+                            currentTask = Maybe.From((task, priority, tokenSource));
+                            task.Forget();
+                        }
+                    }
                 },
                 token).Forget();
 
@@ -61,7 +76,7 @@ namespace AsyncUnity.Core
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
             Func<GameEntityBase, IEnumerable<GameEntityBase>> getInteractorFunc,
-            Func<GameEvent[]> getEventFunc,
+            // Func<GameEvent[]> getEventFunc,
             CancellationToken token
         )
         {

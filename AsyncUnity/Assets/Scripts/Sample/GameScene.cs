@@ -57,6 +57,7 @@ namespace AsyncUnity.Sample
 
         public struct FieldEntityComponent
         {
+            public bool IsPlayerControlled;
             public IReadOnlyFieldEntityView View { get; init; }
         }
 
@@ -89,24 +90,24 @@ namespace AsyncUnity.Sample
         {
             return new GameEntity<FieldEntityComponent>()
             {
-                GetComponentFunc = () => new  FieldEntityComponent() { View = view },
-                UpdateFunc = async (getEventFunc, token) =>
+                GetComponentFunc = () => new  FieldEntityComponent() { IsPlayerControlled = true, View = view },
+                GetEventTaskFunc = (gameEvent, token) =>
                 {
 
-                    var events = await WaitEvent(getEventFunc, (gameEvent) =>
-                    {
+                    // var events = await WaitEvent(getEventFunc, (gameEvent) =>
+                    // {
                         if (gameEvent is AttackButtonEvent)
                         {
-                            return Maybe.From(gameEvent);
+                            // return Maybe.From(gameEvent);
                         }
 
                         if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
                         {
-                            return Maybe.From(gameEvent);
+                            // return Maybe.From(gameEvent);
                         }
 
-                        return Maybe.None;
-                    }, token);
+                        // return Maybe.None;
+                    // }, token);
                     
                     //process events
 
@@ -120,6 +121,8 @@ namespace AsyncUnity.Sample
                     // z += Keyboard.current.wKey.isPressed ? 1 : 0;
                     // z += Keyboard.current.sKey.isPressed ? -1 : 0;
                     // await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
+
+                    return (UniTask.Delay(1, cancellationToken: token), 1);
 
                 }
             };
@@ -206,6 +209,24 @@ namespace AsyncUnity.Sample
 
             return events.ToArray();
         }
+        
+        //player -> controllerInput
+        //FieldEntity -> FieldEntity
+
+        private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
+        {
+            var interactor = new List<GameEntityBase>();
+            if (entity is GameEntity<FieldEntityComponent> e && e.GetComponentFunc().IsPlayerControlled)
+            {
+                var input = entities.FirstOrDefault(x => x is GameEntity<InputComponent>);
+                if (input is not null)
+                {
+                    interactor.Add(input);
+                }
+            }
+
+            return interactor;
+        }
 
         public static async UniTask<Result> StartAsync(CancellationToken token)
         {
@@ -233,7 +254,7 @@ namespace AsyncUnity.Sample
             entities.Add(someObject);
 
             await AsyncScene.StartAsync(entities,
-                () => MakeEvents(entities),
+                (e) => GetInteractor(entities, e),
                 tokenSource.Token);
             
             tokenSource.Cancel();
