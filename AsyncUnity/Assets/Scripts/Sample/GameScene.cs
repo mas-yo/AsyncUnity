@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
 using AsyncUnity.Core.Utils;
+using Core;
 using CSharpFunctionalExtensions;
 using UnityEditor.Experimental.GraphView;
 
@@ -93,35 +94,23 @@ namespace AsyncUnity.Sample
                 GetComponentFunc = () => new  FieldEntityComponent() { IsPlayerControlled = true, View = view },
                 GetEventReactionFunc = (gameEvent) =>
                 {
-
-                    // var events = await WaitEvent(getEventFunc, (gameEvent) =>
-                    // {
-                        if (gameEvent is AttackButtonEvent)
+                    if (gameEvent is AttackButtonEvent)
+                    {
+                        return Maybe.From(new GameEventReaction()
                         {
-                            // return Maybe.From(gameEvent);
-                        }
+                            Reaction = (c) => view.PlayAnimationAndWaitAsync("attack"),
+                            Priority = 1,
+                        });
+                    }
 
-                        if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
+                    if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
+                    {
+                        return Maybe.From(new GameEventReaction()
                         {
-                            // return Maybe.From(gameEvent);
-                        }
-
-                        // return Maybe.None;
-                    // }, token);
-                    
-                    //process events
-
-                    //
-                    // Debug.Log("attack");
-                    //
-                    // var x = 0f;
-                    // var z = 0f;
-                    // x += Keyboard.current.aKey.isPressed ? -1 : 0;
-                    // x += Keyboard.current.dKey.isPressed ? 1 : 0;
-                    // z += Keyboard.current.wKey.isPressed ? 1 : 0;
-                    // z += Keyboard.current.sKey.isPressed ? -1 : 0;
-                    // await view.MoveAsync(view.Position + new Vector3(x, 0f, z), token);
-
+                            Reaction = (c) => view.PlayAnimationAndWaitAsync("damage"),
+                            Priority = 2,
+                        });
+                    }
                     return Maybe.None;
 
                 }

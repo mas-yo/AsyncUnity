@@ -29,6 +29,7 @@ namespace AsyncUnity.Core
                     var winnerReaction = Maybe<GameEventReaction>.None;
                     while (eventQueue.TryDequeue(out var evt))
                     {
+                        //TODO: get whether cancel or reserve next, rather than priority
                         var reaction = entity.GetEventReactionFunc(evt);
                         if (reaction.HasNoValue)
                         {
