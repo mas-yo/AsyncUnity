@@ -88,6 +88,16 @@ namespace AsyncUnity.Sample
                     {
                         return ((c) => view.PlayAnimationAndWaitAsync("damage"), true);
                     }
+
+                    if (gameEvent is MoveInputEvent mv)
+                    {
+                        //TODO check whether current state is cancellable
+                        bool cancel = true;
+                        if (cancel)
+                        {
+                            return ((c) => view.MoveAsync(mv.input, c), cancel);
+                        }
+                    }
                     return Maybe.None;
 
                 }
@@ -114,6 +124,39 @@ namespace AsyncUnity.Sample
             };
         }
 
+        private static async UniTask<GameEntity<InputComponent>> CreateInputAsync()
+        {
+            return new GameEntity<InputComponent>()
+            {
+                GetComponentFunc = () => new InputComponent(),
+                InteractFunc = (ev) =>
+                {
+                    float x = 0f;
+                    float z = 0f;
+                    if (Keyboard.current.aKey.wasPressedThisFrame)
+                    {
+                        x -= 1f;
+                    }
+                    if (Keyboard.current.dKey.wasPressedThisFrame)
+                    {
+                        x += 1f;
+                    }
+                    if (Keyboard.current.wKey.wasPressedThisFrame)
+                    {
+                        z += 1f;
+                    }
+                    if (Keyboard.current.sKey.wasPressedThisFrame)
+                    {
+                        z -= 1f;
+                    }
+                    return new MoveInputEvent()
+                    {
+                        input = new Vector3(x, 0f, z),
+                    };
+                }
+            };
+        }
+
         private static async UniTask<GameEntity<GameHudComponent>> CreateHudAsync(CancellationToken token)
         {
             var view = await GameHudView.CreateAsync(token);
@@ -123,16 +166,29 @@ namespace AsyncUnity.Sample
             };
         }
 
+
+        private static IEnumerable<GameEntityBase> EnumerateInteractor(IReadOnlyList<GameEntityBase> entities, GameEntity<FieldEntityComponent> fieldEntity)
+        {
+            foreach (var other in entities)
+            {
+                if (fieldEntity.GetComponentFunc().IsPlayerControlled && other is GameEntity<InputComponent>)
+                {
+                    yield return other;
+                }
+
+                if (other is GameEntity<FieldEntityComponent>)
+                {
+                    yield return other;
+                }
+            }
+        }
+
         private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
         {
             var interactor = new List<GameEntityBase>();
-            if (entity is GameEntity<FieldEntityComponent> e && e.GetComponentFunc().IsPlayerControlled)
+            if (entity is GameEntity<FieldEntityComponent> fieldEntity)
             {
-                var input = entities.FirstOrDefault(x => x is GameEntity<InputComponent>);
-                if (input is not null)
-                {
-                    interactor.Add(input);
-                }
+                interactor.AddRange(EnumerateInteractor(entities, fieldEntity));
             }
 
             return interactor;
