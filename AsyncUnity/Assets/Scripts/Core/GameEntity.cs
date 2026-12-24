@@ -15,7 +15,7 @@ namespace AsyncUnity.Core
     public class GameEntityBase
     {
         public Func<Func<GameEvent>, CancellationToken, UniTask> UpdateFunc { get; init; }
-        public Func<GameEvent, Maybe<GameEventReaction>> GetEventReactionFunc { get; init; }
+        public Func<GameEvent, Maybe<(Func<CancellationToken, UniTask> Reaction, bool CancelCurrentReaction)>> GetEventReactionFunc { get; init; }
         public Func<CancellationToken, UniTask> InitializeFunc { get; init; }
         public Func<GameEntityBase, Maybe<CacheParams>> HasInteractionFunc { get; init; }
         public Func<GameEntityBase, GameEvent> InteractFunc { get; init; }

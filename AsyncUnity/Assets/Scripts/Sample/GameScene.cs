@@ -96,20 +96,12 @@ namespace AsyncUnity.Sample
                 {
                     if (gameEvent is AttackButtonEvent)
                     {
-                        return Maybe.From(new GameEventReaction()
-                        {
-                            Reaction = (c) => view.PlayAnimationAndWaitAsync("attack"),
-                            Priority = 1,
-                        });
+                        return ((c) => view.PlayAnimationAndWaitAsync("attack"), false);
                     }
 
                     if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
                     {
-                        return Maybe.From(new GameEventReaction()
-                        {
-                            Reaction = (c) => view.PlayAnimationAndWaitAsync("damage"),
-                            Priority = 2,
-                        });
+                        return ((c) => view.PlayAnimationAndWaitAsync("damage"), true);
                     }
                     return Maybe.None;
 

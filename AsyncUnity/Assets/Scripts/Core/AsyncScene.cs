@@ -13,6 +13,23 @@ namespace AsyncUnity.Core
     public static class AsyncScene
     {
 
+        public class ReactionTask
+        {
+            public UniTask Task { get; set; }
+            public CancellationTokenSource Cts { get; set; }
+        }
+        
+        private static async UniTask RunAfterAsync(UniTask previous, Func<CancellationToken, UniTask> reaction, CancellationToken token)
+        {
+            await previous;
+            
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            await reaction(token).SuppressCancellationThrow();
+        }
         public static Queue<GameEvent> SetupUpdate(GameEntityBase entity, CancellationToken token)
         {
             var eventQueue = new Queue<GameEvent>();
@@ -22,62 +39,37 @@ namespace AsyncUnity.Core
                 return eventQueue;
             }
 
-            var currentReaction = Maybe<(GameEventReaction Reaction, CancellationTokenSource Cts)>.None;
+            var currentReaction = new ReactionTask()
+            {
+                Task = UniTask.CompletedTask,
+                Cts = CancellationTokenSource.CreateLinkedTokenSource(token)
+            };
             UniTaskAsyncEnumerable.EveryUpdate().ForEachAwaitAsync(
                 async _ =>
                 {
-                    var winnerReaction = Maybe<GameEventReaction>.None;
                     while (eventQueue.TryDequeue(out var evt))
                     {
-                        //TODO: get whether cancel or reserve next, rather than priority
                         var reaction = entity.GetEventReactionFunc(evt);
                         if (reaction.HasNoValue)
                         {
                             continue;
                         }
-                        if (currentReaction.HasValue && currentReaction.Value.Reaction.Priority >= reaction.Value.Priority)
+
+                        if (reaction.Value.CancelCurrentReaction)
                         {
-                            continue;
+                            currentReaction.Cts.Cancel();
+                            var newCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                            currentReaction = new ReactionTask()
+                            {
+                                Task = reaction.Value.Reaction(newCts.Token).SuppressCancellationThrow(),
+                                Cts = newCts
+                            };
                         }
-                        if (winnerReaction.HasValue && winnerReaction.Value.Priority > reaction.Value.Priority)
+                        else
                         {
-                            continue;
+                            currentReaction.Task = RunAfterAsync(currentReaction.Task, reaction.Value.Reaction, currentReaction.Cts.Token);
                         }
-                        winnerReaction = reaction.Value;
                     }
-
-                    if (winnerReaction.HasValue)
-                    {
-                        if (currentReaction.HasValue)
-                        {
-                            currentReaction.Value.Cts.Cancel();
-                        }
-
-                        var reaction = winnerReaction.Value;
-                        var newCts = CancellationTokenSource.CreateLinkedTokenSource(token);
-                        currentReaction = (reaction, newCts);
-
-                        UniTask.Void(async () =>
-                        {
-                            try
-                            {
-                                await reaction.Reaction(newCts.Token);
-                            }
-                            catch (Exception e) when (e is not OperationCanceledException)
-                            {
-                                // Debug.LogException(e);
-                            }
-                            finally
-                            {
-                                if (!newCts.IsCancellationRequested)
-                                {
-                                    currentReaction = Maybe.None;
-                                }
-                                newCts.Dispose();
-                            }
-                        });
-                    }
-                    
                 },
                 token).Forget();
 
