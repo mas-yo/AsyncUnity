@@ -76,41 +76,29 @@ namespace AsyncUnity.Core
             return eventQueue;
         }
         
-        // private struct InteractorCacheEntry
-        // {
-        //     public GameEntityBase Entity;
-        //     public CacheParams CacheParams;
-        // }
-
         private struct EntitySet
         {
             public GameEntityBase Entity;
             public Queue<GameEvent> EventQueue;
-            // public List<InteractorCacheEntry> InteractorCache;
         }
 
         public static async UniTask StartAsync(
             IList<GameEntityBase> entities,
             Func<GameEntityBase, IEnumerable<GameEntityBase>> getInteractorFunc,
-            // Func<GameEvent[]> getEventFunc,
             CancellationToken token
         )
         {
 
             var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-            // var events = new List<GameEvent>();
 
             var entitySets = entities.Select(x => new EntitySet()
             {
                 Entity = x,
                 EventQueue = SetupUpdate(x, tokenSource.Token),
-                // InteractorCache = new List<InteractorCacheEntry>()
             });
 
             foreach (var entity in entities)
             {
-                // SetupUpdate(events, entity, token);
-
                 if (entity.InitializeFunc != null)
                 {
                     await entity.InitializeFunc(token);
@@ -119,9 +107,6 @@ namespace AsyncUnity.Core
 
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
-                // events.Clear();
-                // events.AddRange(getEventFunc());
-
                 foreach (var en in entitySets)
                 {
                     var e = getInteractorFunc(en.Entity);
@@ -131,27 +116,6 @@ namespace AsyncUnity.Core
                         en.EventQueue.Enqueue(ev);
                     }
                 }
-
-                // for (int i = 0; i < entities.Count; i++)
-                // {
-                //     var entity1 = entities[i];
-                //     events.AddRange(makeEventFunc(entity1));
-                //     for (int j = i + 1; j < entities.Count; j++)
-                //     {
-                //         var entity2 = entities[j];
-                //         events.AddRange(interactionFunc(entity1, entity2));
-                //     }
-                // }
-                
-                //call event listener
-                // foreach (var entity in entities)
-                // {
-                //     foreach (var ev in events)
-                //     {
-                //         entity.EventSelectorFunc(ev);
-                //         
-                //     }
-                // }
             }
             
             tokenSource.Cancel();

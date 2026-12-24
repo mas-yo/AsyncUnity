@@ -191,8 +191,6 @@ namespace AsyncUnity.Sample
             return events.ToArray();
         }
         
-        //player -> controllerInput
-        //FieldEntity -> FieldEntity
 
         private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
         {
