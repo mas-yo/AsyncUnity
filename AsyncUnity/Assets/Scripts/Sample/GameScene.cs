@@ -30,7 +30,7 @@ namespace AsyncUnity.Sample
         }
 
 
-        public record MoveInputEvent : GameEvent
+        public record MoveIntentEvent : GameEvent
         {
             public Vector3 input;
         }
@@ -53,7 +53,8 @@ namespace AsyncUnity.Sample
 
         public struct InputComponent
         {
-            
+            public Vector3 moveInput;
+            //TODO: attack button and so on.
         }
 
         public struct FieldEntityComponent
@@ -89,17 +90,34 @@ namespace AsyncUnity.Sample
                         return ((c) => view.PlayAnimationAndWaitAsync("damage"), true);
                     }
 
-                    if (gameEvent is MoveInputEvent mv)
+                    if (gameEvent is MoveIntentEvent mv)
                     {
                         //TODO check whether current state is cancellable
                         bool cancel = true;
                         if (cancel)
                         {
-                            return ((c) => view.MoveAsync(mv.input, c), cancel);
+                            return ((c) => view.MoveAsync(view.Position + mv.input, c), cancel);
                         }
                     }
                     return Maybe.None;
 
+                },
+                MakeEventFunc = (otherEntity) =>
+                {
+                    if (otherEntity is GameEntity<InputComponent> input)
+                    {
+                        var move = input.GetComponentFunc().moveInput;
+                        if (move == Vector3.zero)
+                        {
+                            return Maybe.None;
+                        }
+
+                        return new MoveIntentEvent()
+                        {
+                            input = move,
+                        };
+                    }
+                    return Maybe.None;
                 }
             };
         }
@@ -126,10 +144,11 @@ namespace AsyncUnity.Sample
 
         private static async UniTask<GameEntity<InputComponent>> CreateInputAsync()
         {
+            var move = Vector3.zero;
             return new GameEntity<InputComponent>()
             {
-                GetComponentFunc = () => new InputComponent(),
-                InteractFunc = (ev) =>
+                GetComponentFunc = () => new InputComponent() { moveInput = move },
+                UpdateFunc = () =>
                 {
                     float x = 0f;
                     float z = 0f;
@@ -149,10 +168,8 @@ namespace AsyncUnity.Sample
                     {
                         z -= 1f;
                     }
-                    return new MoveInputEvent()
-                    {
-                        input = new Vector3(x, 0f, z),
-                    };
+
+                    move = new Vector3(x, 0f, z);
                 }
             };
         }
@@ -183,12 +200,28 @@ namespace AsyncUnity.Sample
             }
         }
 
+        private static IEnumerable<GameEntityBase> EnumerateInteractor(IReadOnlyList<GameEntityBase> entities, GameEntity<InputComponent> input)
+        {
+            foreach (var other in entities)
+            {
+                if (other is GameEntity<GameLogicComponent>)
+                {
+                    yield return other;
+                }
+            }
+        }
+
         private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
         {
             var interactor = new List<GameEntityBase>();
             if (entity is GameEntity<FieldEntityComponent> fieldEntity)
             {
                 interactor.AddRange(EnumerateInteractor(entities, fieldEntity));
+            }
+
+            if (entity is GameEntity<InputComponent> input)
+            {
+                interactor.AddRange(EnumerateInteractor(entities, input));
             }
 
             return interactor;
@@ -204,8 +237,8 @@ namespace AsyncUnity.Sample
             var entities = new List<GameEntityBase>();
 
             var gameLogic = new GameEntity<GameLogicComponent>();
-            var controllerInput = new GameEntity<InputComponent>();
 
+            var input = await CreateInputAsync();
             var playerView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
             var someObjectView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
             var player = CreatePlayer(playerView);
@@ -213,8 +246,8 @@ namespace AsyncUnity.Sample
             
             var cameraEntity = await CreateCameraAsync(playerView);
             
+            entities.Add(input);
             entities.Add(gameLogic);
-            entities.Add(controllerInput);
             entities.Add(cameraEntity);
             entities.Add(player);
             entities.Add(someObject);

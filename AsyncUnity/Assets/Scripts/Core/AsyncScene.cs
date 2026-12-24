@@ -95,7 +95,7 @@ namespace AsyncUnity.Core
             {
                 Entity = x,
                 EventQueue = SetupEventReaction(x, tokenSource.Token),
-            });
+            }).ToArray();
 
             foreach (var entity in entities)
             {
@@ -107,14 +107,21 @@ namespace AsyncUnity.Core
 
             await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
             {
-                foreach (var en in entitySets)
+                foreach (var entitySet in entitySets)
                 {
-                    en.Entity.UpdateFunc();
-                    var e = getInteractorFunc(en.Entity);
-                    foreach (var interactor in e)
+                    if (entitySet.Entity.UpdateFunc is not null)
                     {
-                        var ev = en.Entity.InteractFunc(interactor);
-                        en.EventQueue.Enqueue(ev);
+                        entitySet.Entity.UpdateFunc();
+                    }
+                    var interactors = getInteractorFunc(entitySet.Entity);
+                    foreach (var interactor in interactors)
+                    {
+                        if (entitySet.Entity.MakeEventFunc is not null
+                            && entitySet.Entity.MakeEventFunc(interactor).TryGetValue(out var evt))
+                        {
+                            entitySet.EventQueue.Enqueue(evt);
+                        }
+
                     }
                 }
             }
