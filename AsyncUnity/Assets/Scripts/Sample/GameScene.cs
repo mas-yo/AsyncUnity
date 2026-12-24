@@ -72,21 +72,6 @@ namespace AsyncUnity.Sample
             public GameHudView View;
         }
 
-        private static async UniTask<T[]> WaitEvent<T>(Func<GameEvent[]> getEventFunc, Func<GameEvent, Maybe<T>> filterFunc, CancellationToken token)
-        {
-            await UniTask.WaitUntil(() => getEventFunc().Any(x => filterFunc(x).HasNoValue), PlayerLoopTiming.Update, token);
-
-            T[] result = null;
-            await UniTask.WaitUntil(() =>
-                {
-                    result = getEventFunc().Select(x => filterFunc(x)).Where(x => x.HasValue).Select(x => x.Value).ToArray();
-                    return result.Any();
-                },
-                PlayerLoopTiming.Update, token);
-
-            return result;
-        }
-
         private static GameEntity<FieldEntityComponent> CreatePlayer(FieldEntityView view)
         {
             return new GameEntity<FieldEntityComponent>()
@@ -122,7 +107,7 @@ namespace AsyncUnity.Sample
             var camera = await GameCamera.CreateAsync();
             return new GameEntity<CameraComponent>
             {
-                UpdateFunc = async (events, token) =>
+                UpdateFunc = () =>
                 {
                     camera.SetTarget(view.Position);
                 }
@@ -137,60 +122,6 @@ namespace AsyncUnity.Sample
                 GetComponentFunc = () => new GameHudComponent() { View = view },
             };
         }
-
-        public static GameEvent[] Interaction(GameEntityBase entity1, GameEntityBase entity2)
-        {
-            var events = new List<GameEvent>();
-            if (entity1 is GameEntity<FieldEntityComponent> e1 && entity2 is GameEntity<FieldEntityComponent> e2)
-            {
-                if (e1.GetComponentFunc().View.AnimationEvents.Contains("Attack"))
-                {
-                    if (Vector3.Distance(e1.GetComponentFunc().View.Position, e2.GetComponentFunc().View.Position) <
-                        0.5f)
-                    {
-                        events.Add(new AttackHitEvent()
-                        {
-                            Attacker = e1,
-                            Target = e2,
-                        });
-                    }
-                }
-            }
-            return events.ToArray();
-        }
-
-        public static GameEvent[] MakeEvent(GameEntityBase entity)
-        {
-            var events = new List<GameEvent>();
-
-            if (entity is GameEntity<GameHudComponent> hud)
-            {
-                if (hud.GetComponentFunc().View.ButtonEvents.Contains("AttackButton"))
-                {
-                    events.Add(new AttackButtonEvent());
-                }
-            }
-            
-            return events.ToArray();
-        }
-
-        private static GameEvent[] MakeEvents(IReadOnlyList<GameEntityBase> entities)
-        {
-            var events = new List<GameEvent>();
-            for (int i = 0; i < entities.Count; i++)
-            {
-                var entity1 = entities[i];
-                events.AddRange(MakeEvent(entity1));
-                for (int j = i + 1; j < entities.Count; j++)
-                {
-                    var entity2 = entities[j];
-                    events.AddRange(Interaction(entity1, entity2));
-                }
-            }
-
-            return events.ToArray();
-        }
-        
 
         private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
         {

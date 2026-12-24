@@ -30,11 +30,11 @@ namespace AsyncUnity.Core
 
             await reaction(token).SuppressCancellationThrow();
         }
-        public static Queue<GameEvent> SetupUpdate(GameEntityBase entity, CancellationToken token)
+        public static Queue<GameEvent> SetupEventReaction(GameEntityBase entity, CancellationToken token)
         {
             var eventQueue = new Queue<GameEvent>();
 
-            if (entity.UpdateFunc == null)
+            if (entity.GetEventReactionFunc == null)
             {
                 return eventQueue;
             }
@@ -94,7 +94,7 @@ namespace AsyncUnity.Core
             var entitySets = entities.Select(x => new EntitySet()
             {
                 Entity = x,
-                EventQueue = SetupUpdate(x, tokenSource.Token),
+                EventQueue = SetupEventReaction(x, tokenSource.Token),
             });
 
             foreach (var entity in entities)
@@ -109,6 +109,7 @@ namespace AsyncUnity.Core
             {
                 foreach (var en in entitySets)
                 {
+                    en.Entity.UpdateFunc();
                     var e = getInteractorFunc(en.Entity);
                     foreach (var interactor in e)
                     {
