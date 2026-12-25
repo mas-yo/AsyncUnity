@@ -83,7 +83,7 @@ namespace AsyncUnity.Core
         }
 
         public static async UniTask StartAsync(
-            IList<GameEntityBase> entities,
+            IEnumerable<GameEntityBase> entities,
             Func<GameEntityBase, IEnumerable<GameEntityBase>> getInteractorFunc,
             CancellationToken token
         )

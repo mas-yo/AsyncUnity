@@ -25,33 +25,6 @@ namespace AsyncUnity.Sample
             public ResultNext ResultNext;
         }
 
-        private static IEnumerable<GameEntityBase> EnumerateInteractor(IReadOnlyList<GameEntityBase> entities, GameEntity<FieldObjectComponent> fieldObject)
-        {
-            foreach (var other in entities)
-            {
-                if (fieldObject.GetComponent().IsPlayerControlled && other is GameEntity<InputComponent>)
-                {
-                    yield return other;
-                }
-
-                if (other is GameEntity<FieldObjectComponent>)
-                {
-                    yield return other;
-                }
-            }
-        }
-
-        private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
-        {
-            var interactor = new List<GameEntityBase>();
-            if (entity is GameEntity<FieldObjectComponent> fieldEntity)
-            {
-                interactor.AddRange(EnumerateInteractor(entities, fieldEntity));
-            }
-
-            return interactor;
-        }
-
         public static async UniTask<Result> StartAsync(CancellationToken token)
         {
 
@@ -61,7 +34,7 @@ namespace AsyncUnity.Sample
             {
                 await SceneManager.LoadSceneAsync("EmptyScene", LoadSceneMode.Single);
 
-                var entities = new List<GameEntityBase>();
+                var entityContainer = new GameEntityContainer();
 
                 var input = Input.Create();
                 var player = await FieldObject.CreateAsync(true);
@@ -69,13 +42,13 @@ namespace AsyncUnity.Sample
 
                 var camera = await Camera.CreateAsync(player.GetComponent().View);
 
-                entities.Add(input);
-                entities.Add(camera);
-                entities.Add(player);
-                entities.Add(someObject);
+                entityContainer.Add(input);
+                entityContainer.Add(camera);
+                entityContainer.Add(player);
+                entityContainer.Add(someObject);
 
-                await AsyncScene.StartAsync(entities,
-                    (e) => GetInteractor(entities, e),
+                await AsyncScene.StartAsync(entityContainer.Entities,
+                    entityContainer.GetInteractor,
                     tokenSource.Token);
             }
             finally
