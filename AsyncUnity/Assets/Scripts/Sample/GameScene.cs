@@ -1,18 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading;
 using AsyncUnity.Sample.Views;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using AsyncUnity.Core;
-using AsyncUnity.Core.Utils;
 using AsyncUnity.Sample.Entities;
-using Core;
-using CSharpFunctionalExtensions;
-using UnityEditor.Experimental.GraphView;
 using Camera = AsyncUnity.Sample.Entities.Camera;
 using Input = AsyncUnity.Sample.Entities.Input;
 
@@ -32,32 +25,6 @@ namespace AsyncUnity.Sample
             public ResultNext ResultNext;
         }
 
-
-
-
-
-        public struct GameLogicComponent
-        {
-        }
-
-
-
-        public struct GameHudComponent
-        {
-            public GameHudView View;
-        }
-
-
-        private static async UniTask<GameEntity<GameHudComponent>> CreateHudAsync(CancellationToken token)
-        {
-            var view = await GameHudView.CreateAsync(token);
-            return new GameEntity<GameHudComponent>()
-            {
-                GetComponent = () => new GameHudComponent() { View = view },
-            };
-        }
-
-
         private static IEnumerable<GameEntityBase> EnumerateInteractor(IReadOnlyList<GameEntityBase> entities, GameEntity<FieldObjectComponent> fieldObject)
         {
             foreach (var other in entities)
@@ -74,28 +41,12 @@ namespace AsyncUnity.Sample
             }
         }
 
-        private static IEnumerable<GameEntityBase> EnumerateInteractor(IReadOnlyList<GameEntityBase> entities, GameEntity<InputComponent> input)
-        {
-            foreach (var other in entities)
-            {
-                if (other is GameEntity<GameLogicComponent>)
-                {
-                    yield return other;
-                }
-            }
-        }
-
         private static IEnumerable<GameEntityBase> GetInteractor(IReadOnlyList<GameEntityBase> entities, GameEntityBase entity)
         {
             var interactor = new List<GameEntityBase>();
             if (entity is GameEntity<FieldObjectComponent> fieldEntity)
             {
                 interactor.AddRange(EnumerateInteractor(entities, fieldEntity));
-            }
-
-            if (entity is GameEntity<InputComponent> input)
-            {
-                interactor.AddRange(EnumerateInteractor(entities, input));
             }
 
             return interactor;
@@ -112,8 +63,6 @@ namespace AsyncUnity.Sample
 
                 var entities = new List<GameEntityBase>();
 
-                var gameLogic = new GameEntity<GameLogicComponent>();
-
                 var input = Input.Create();
                 var player = await FieldObject.CreateAsync(true);
                 var someObject = await FieldObject.CreateAsync(false);
@@ -121,7 +70,6 @@ namespace AsyncUnity.Sample
                 var camera = await Camera.CreateAsync(player.GetComponent().View);
 
                 entities.Add(input);
-                entities.Add(gameLogic);
                 entities.Add(camera);
                 entities.Add(player);
                 entities.Add(someObject);
