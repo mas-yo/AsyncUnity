@@ -34,7 +34,7 @@ namespace AsyncUnity.Core
         {
             var eventQueue = new Queue<GameEvent>();
 
-            if (entity.GetEventReactionFunc == null)
+            if (entity.GetEventReaction == null)
             {
                 return eventQueue;
             }
@@ -49,7 +49,7 @@ namespace AsyncUnity.Core
                 {
                     while (eventQueue.TryDequeue(out var evt))
                     {
-                        var reaction = entity.GetEventReactionFunc(evt);
+                        var reaction = entity.GetEventReaction(evt);
                         if (reaction.HasNoValue)
                         {
                             continue;
@@ -101,9 +101,9 @@ namespace AsyncUnity.Core
 
                 foreach (var entity in entities)
                 {
-                    if (entity.InitializeFunc != null)
+                    if (entity.Initialize != null)
                     {
-                        await entity.InitializeFunc(token);
+                        await entity.Initialize(token);
                     }
                 }
 
@@ -111,16 +111,16 @@ namespace AsyncUnity.Core
                 {
                     foreach (var entitySet in entitySets)
                     {
-                        if (entitySet.Entity.UpdateFunc is not null)
+                        if (entitySet.Entity.Update is not null)
                         {
-                            entitySet.Entity.UpdateFunc();
+                            entitySet.Entity.Update();
                         }
 
                         var interactors = getInteractorFunc(entitySet.Entity);
                         foreach (var interactor in interactors)
                         {
-                            if (entitySet.Entity.MakeEventFunc is not null
-                                && entitySet.Entity.MakeEventFunc(interactor).TryGetValue(out var evt))
+                            if (entitySet.Entity.MakeEvent is not null
+                                && entitySet.Entity.MakeEvent(interactor).TryGetValue(out var evt))
                             {
                                 entitySet.EventQueue.Enqueue(evt);
                             }

@@ -18,8 +18,8 @@ namespace AsyncUnity.Sample.Entities
             var move = Vector3.zero;
             return new GameEntity<InputComponent>()
             {
-                GetComponentFunc = () => new InputComponent() { moveInput = move },
-                UpdateFunc = () =>
+                GetComponent = () => new InputComponent() { moveInput = move },
+                Update = () =>
                 {
                     float x = 0f;
                     float z = 0f;

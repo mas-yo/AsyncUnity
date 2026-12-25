@@ -53,7 +53,7 @@ namespace AsyncUnity.Sample
             var view = await GameHudView.CreateAsync(token);
             return new GameEntity<GameHudComponent>()
             {
-                GetComponentFunc = () => new GameHudComponent() { View = view },
+                GetComponent = () => new GameHudComponent() { View = view },
             };
         }
 
@@ -62,7 +62,7 @@ namespace AsyncUnity.Sample
         {
             foreach (var other in entities)
             {
-                if (fieldObject.GetComponentFunc().IsPlayerControlled && other is GameEntity<InputComponent>)
+                if (fieldObject.GetComponent().IsPlayerControlled && other is GameEntity<InputComponent>)
                 {
                     yield return other;
                 }
@@ -118,7 +118,7 @@ namespace AsyncUnity.Sample
                 var player = await FieldObject.CreateAsync(true);
                 var someObject = await FieldObject.CreateAsync(false);
 
-                var camera = await Camera.CreateAsync(player.GetComponentFunc().View);
+                var camera = await Camera.CreateAsync(player.GetComponent().View);
 
                 entities.Add(input);
                 entities.Add(gameLogic);

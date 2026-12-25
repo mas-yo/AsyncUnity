@@ -21,15 +21,15 @@ namespace AsyncUnity.Sample.Entities
 
             return new GameEntity<FieldObjectComponent>()
             {
-                GetComponentFunc = () => new  FieldObjectComponent() { IsPlayerControlled = isPlayer, View = view },
-                GetEventReactionFunc = (gameEvent) =>
+                GetComponent = () => new  FieldObjectComponent() { IsPlayerControlled = isPlayer, View = view },
+                GetEventReaction = (gameEvent) =>
                 {
                     if (gameEvent is AttackButtonEvent)
                     {
                         return ((c) => view.PlayAnimationAndWaitAsync("attack"), false);
                     }
 
-                    if (gameEvent is AttackHitEvent atk && atk.Target.GetComponentFunc().View == view)
+                    if (gameEvent is AttackHitEvent atk && atk.Target.GetComponent().View == view)
                     {
                         return ((c) => view.PlayAnimationAndWaitAsync("damage"), true);
                     }
@@ -46,11 +46,11 @@ namespace AsyncUnity.Sample.Entities
                     return Maybe.None;
 
                 },
-                MakeEventFunc = (otherEntity) =>
+                MakeEvent = (otherEntity) =>
                 {
                     if (otherEntity is GameEntity<InputComponent> input)
                     {
-                        var move = input.GetComponentFunc().moveInput;
+                        var move = input.GetComponent().moveInput;
                         if (move == Vector3.zero)
                         {
                             return Maybe.None;
