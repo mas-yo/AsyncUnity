@@ -230,33 +230,39 @@ namespace AsyncUnity.Sample
         public static async UniTask<Result> StartAsync(CancellationToken token)
         {
 
-            var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
-        
-            await SceneManager.LoadSceneAsync("EmptyScene", LoadSceneMode.Single);
-            
-            var entities = new List<GameEntityBase>();
+            using var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
 
-            var gameLogic = new GameEntity<GameLogicComponent>();
+            try
+            {
+                await SceneManager.LoadSceneAsync("EmptyScene", LoadSceneMode.Single);
 
-            var input = await CreateInputAsync();
-            var playerView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
-            var someObjectView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
-            var player = CreatePlayer(playerView);
-            var someObject = CreateObject(someObjectView);
-            
-            var cameraEntity = await CreateCameraAsync(playerView);
-            
-            entities.Add(input);
-            entities.Add(gameLogic);
-            entities.Add(cameraEntity);
-            entities.Add(player);
-            entities.Add(someObject);
+                var entities = new List<GameEntityBase>();
 
-            await AsyncScene.StartAsync(entities,
-                (e) => GetInteractor(entities, e),
-                tokenSource.Token);
+                var gameLogic = new GameEntity<GameLogicComponent>();
+
+                var input = await CreateInputAsync();
+                var playerView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
+                var someObjectView = await FieldEntityView.CreateAsync("Prefabs/FieldEntityView", Vector3Int.zero, "");
+                var player = CreatePlayer(playerView);
+                var someObject = CreateObject(someObjectView);
+
+                var cameraEntity = await CreateCameraAsync(playerView);
+
+                entities.Add(input);
+                entities.Add(gameLogic);
+                entities.Add(cameraEntity);
+                entities.Add(player);
+                entities.Add(someObject);
+
+                await AsyncScene.StartAsync(entities,
+                    (e) => GetInteractor(entities, e),
+                    tokenSource.Token);
+            }
+            finally
+            {
+                tokenSource.Cancel();
+            }
             
-            tokenSource.Cancel();
 
             return new Result();
         }

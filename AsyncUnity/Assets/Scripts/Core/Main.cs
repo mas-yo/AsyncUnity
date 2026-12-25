@@ -14,18 +14,24 @@ namespace AsyncUnity.Core
     
         public static async UniTask MainLoopAsync(Func<CancellationToken, UniTask<GameLoopState>> mainUpdateFunc)
         {
-            var cts = new CancellationTokenSource();
-            var token = cts.Token;
+            using var cts = new CancellationTokenSource();
 
-            while (true)
+            try
             {
-                if (await mainUpdateFunc(token) == GameLoopState.End)
+                var token = cts.Token;
+
+                while (true)
                 {
-                    break;
+                    if (await mainUpdateFunc(token) == GameLoopState.End)
+                    {
+                        break;
+                    }
                 }
             }
-
-            cts.Cancel();
+            finally
+            {
+                cts.Cancel();
+            }
 
         }
         

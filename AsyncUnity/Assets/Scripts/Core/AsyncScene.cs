@@ -89,44 +89,51 @@ namespace AsyncUnity.Core
         )
         {
 
-            var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+            using var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
 
-            var entitySets = entities.Select(x => new EntitySet()
+            try
             {
-                Entity = x,
-                EventQueue = SetupEventReaction(x, tokenSource.Token),
-            }).ToArray();
-
-            foreach (var entity in entities)
-            {
-                if (entity.InitializeFunc != null)
+                var entitySets = entities.Select(x => new EntitySet()
                 {
-                    await entity.InitializeFunc(token);
-                }
-            }
+                    Entity = x,
+                    EventQueue = SetupEventReaction(x, tokenSource.Token),
+                }).ToArray();
 
-            await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
-            {
-                foreach (var entitySet in entitySets)
+                foreach (var entity in entities)
                 {
-                    if (entitySet.Entity.UpdateFunc is not null)
+                    if (entity.InitializeFunc != null)
                     {
-                        entitySet.Entity.UpdateFunc();
+                        await entity.InitializeFunc(token);
                     }
-                    var interactors = getInteractorFunc(entitySet.Entity);
-                    foreach (var interactor in interactors)
+                }
+
+                await foreach (var _ in UniTaskAsyncEnumerable.EveryUpdate())
+                {
+                    foreach (var entitySet in entitySets)
                     {
-                        if (entitySet.Entity.MakeEventFunc is not null
-                            && entitySet.Entity.MakeEventFunc(interactor).TryGetValue(out var evt))
+                        if (entitySet.Entity.UpdateFunc is not null)
                         {
-                            entitySet.EventQueue.Enqueue(evt);
+                            entitySet.Entity.UpdateFunc();
                         }
 
+                        var interactors = getInteractorFunc(entitySet.Entity);
+                        foreach (var interactor in interactors)
+                        {
+                            if (entitySet.Entity.MakeEventFunc is not null
+                                && entitySet.Entity.MakeEventFunc(interactor).TryGetValue(out var evt))
+                            {
+                                entitySet.EventQueue.Enqueue(evt);
+                            }
+
+                        }
                     }
                 }
             }
+            finally
+            {
+                tokenSource.Cancel();
+            }
             
-            tokenSource.Cancel();
         }
     }
 }
