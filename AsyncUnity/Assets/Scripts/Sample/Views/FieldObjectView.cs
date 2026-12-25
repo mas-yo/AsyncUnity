@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace AsyncUnity.Sample.Views
 {
-    public interface IReadOnlyFieldEntityView
+    public interface IReadOnlyFieldObjectView
     {
         public string Name { get; }
         public Vector3 Position { get; }
@@ -20,7 +20,7 @@ namespace AsyncUnity.Sample.Views
         public IReadOnlyList<string>? AnimationEvents { get; }
         
     }
-    public class FieldEntityView : IReadOnlyFieldEntityView
+    public class FieldObjectView : IReadOnlyFieldObjectView
     {
         private const float MoveDuration = 0.2f;
 
@@ -36,22 +36,22 @@ namespace AsyncUnity.Sample.Views
 
         public Quaternion Rotation => _components.Transform.rotation;
         
-        private FieldEntityViewComponents _components;
+        private FieldObjectViewComponents _components;
         // private Queue<string> _animationEvents = new Queue<string>();
 
         
-        public static async UniTask<FieldEntityView> CreateAsync(string prefabPath, Vector3 position, string name)
+        public static async UniTask<FieldObjectView> CreateAsync(string prefabPath, Vector3 position, string name)
         {
             var prefab = await Resources.LoadAsync<GameObject>(prefabPath);
             var obj = (GameObject)Object.Instantiate(prefab);
             obj.name = name;
             obj.transform.position = position;
-            var components = obj.GetComponent<FieldEntityViewComponents>();
+            var components = obj.GetComponent<FieldObjectViewComponents>();
             
-            return new FieldEntityView(components, name);
+            return new FieldObjectView(components, name);
         }
 
-        private FieldEntityView(FieldEntityViewComponents components, string name)
+        private FieldObjectView(FieldObjectViewComponents components, string name)
         {
             Name = name;
             _components = components;
